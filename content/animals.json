@@ -1,0 +1,65 @@
+{
+  "intro": "Small creatures met on walks. Type a species or genus name and the full classification is looked up automatically. Things I couldn't identify sit at order level, tagged unidentified.",
+  "specimens": [
+    {
+      "name": "Danaus plexippus",
+      "common_name": "Monarch butterfly",
+      "image": "",
+      "locality": "Backyard milkweed patch",
+      "date": "2025-08-14",
+      "unidentified": false,
+      "fun_fact": "Monarchs taste bad to birds because of the milkweed toxins they eat as caterpillars.",
+      "notes": ""
+    },
+    {
+      "name": "Trametes versicolor",
+      "common_name": "Turkey tail",
+      "image": "",
+      "locality": "Fallen oak, county park",
+      "date": "2025-10-02",
+      "unidentified": false,
+      "fun_fact": "",
+      "notes": ""
+    },
+    {
+      "name": "Coleoptera",
+      "common_name": "Some shiny beetle",
+      "image": "",
+      "locality": "Porch light",
+      "date": "2025-06-21",
+      "unidentified": true,
+      "fun_fact": "",
+      "notes": "Green and iridescent. No idea."
+    },
+    {
+      "name": "Plethodon cinereus",
+      "common_name": "Red-backed salamander",
+      "image": "",
+      "locality": "Under a log, somewhere wooded",
+      "date": "2025-04-30",
+      "unidentified": false,
+      "fun_fact": "It has no lungs and breathes through its skin.",
+      "notes": ""
+    },
+    {
+      "name": "Taraxacum officinale",
+      "common_name": "Dandelion",
+      "image": "",
+      "locality": "Every lawn",
+      "date": "2025-05-05",
+      "unidentified": false,
+      "fun_fact": "",
+      "notes": ""
+    },
+    {
+      "name": "Bombus",
+      "common_name": "A bumble bee",
+      "image": "",
+      "locality": "Community garden",
+      "date": "2025-07-11",
+      "unidentified": false,
+      "fun_fact": "",
+      "notes": "Genus only; too fuzzy to tell."
+    }
+  ]
+}

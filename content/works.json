@@ -1,0 +1,8 @@
+{
+  "intro": "Things I've made: projects, experiments, half-finished ideas.",
+  "projects": [
+    { "title": "This website", "year": "2026", "image": "", "description": "A tree-shaped cabinet of curiosities. You are inside it.", "link": "index.html", "tags": ["web", "ongoing"] },
+    { "title": "Sample project", "year": "2025", "image": "", "description": "Replace me with something you made. Drawings, zines, code, crafts — anything goes.", "link": "", "tags": ["placeholder"] },
+    { "title": "Another sample", "year": "2024", "image": "", "description": "Each project gets a card with a picture, a year, tags and an optional link.", "link": "", "tags": ["placeholder", "art"] }
+  ]
+}

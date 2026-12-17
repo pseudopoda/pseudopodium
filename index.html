@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌳</text></svg>">
+</head>
+<body class="home">
+<main>
+  <div class="tree-title">
+    <h1 id="intro-title">&nbsp;</h1>
+    <p id="intro-text"></p>
+  </div>
+  <aside id="about-card" class="about-card card pinned" aria-label="About"></aside>
+  <svg id="tree" role="img" aria-label="An interactive tree of life. Each branch leads to a section of the site.">
+    <g id="world"></g>
+  </svg>
+  <div class="tree-hud">
+    <button id="zoom-in" aria-label="Zoom in">＋</button>
+    <button id="zoom-out" aria-label="Zoom out">−</button>
+    <button id="zoom-reset">Whole tree</button>
+    <button id="about-toggle">About</button>
+  </div>
+</main>
+<script type="module" src="assets/js/tree.js"></script>
+</body>
+</html>

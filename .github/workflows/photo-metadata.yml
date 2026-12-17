@@ -1,0 +1,53 @@
+# Whenever photos land in /media (e.g. uploaded through the CMS), this:
+#  1. strips every GPS tag so exact locations never go public,
+#  2. writes camera / date / settings to media/exif.json for the specimen labels,
+#  3. commits the result back.
+name: Strip GPS & read photo metadata
+
+on:
+  push:
+    branches: [main]
+    paths: ["media/**", "!media/exif.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exif:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install exiftool
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libimage-exiftool-perl
+      - name: Strip GPS
+        run: |
+          shopt -s nullglob globstar nocaseglob
+          files=(media/**/*.{jpg,jpeg,png,heic,webp,tif,tiff})
+          if [ ${#files[@]} -gt 0 ]; then
+            exiftool -q -overwrite_original -gps:all= -xmp:geotag= "${files[@]}" || true
+          fi
+      - name: Write media/exif.json
+        run: |
+          shopt -s nullglob globstar nocaseglob
+          files=(media/**/*.{jpg,jpeg,png,heic,webp,tif,tiff})
+          if [ ${#files[@]} -eq 0 ]; then echo '{}' > media/exif.json; exit 0; fi
+          exiftool -json -d '%Y-%m-%d' -Make -Model -LensModel -DateTimeOriginal -FNumber -ExposureTime -ISO -FocalLength "${files[@]}" > /tmp/raw.json
+          python3 - <<'PY'
+          import json
+          out = {}
+          for r in json.load(open("/tmp/raw.json")):
+              make, model = r.get("Make", ""), r.get("Model", "")
+              camera = model if make and str(model).startswith(str(make)) else f"{make} {model}".strip()
+              bits = [f"f/{r['FNumber']}" if r.get("FNumber") else "", f"{r['ExposureTime']}s" if r.get("ExposureTime") else "",
+                      f"ISO {r['ISO']}" if r.get("ISO") else "", str(r.get("FocalLength", ""))]
+              out[r["SourceFile"]] = {"camera": camera, "lens": r.get("LensModel", ""), "date": str(r.get("DateTimeOriginal", "")),
+                                      "settings": " · ".join(b for b in bits if b)}
+          json.dump(out, open("media/exif.json", "w"), indent=1, sort_keys=True)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "photo-metadata-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A media
+          git diff --cached --quiet || (git commit -m "Strip GPS from photos and update media/exif.json" && git push)

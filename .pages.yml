@@ -1,0 +1,200 @@
+# Pages CMS configuration: open https://app.pagescms.org, sign in with GitHub,
+# and pick this repository. Every save becomes a commit and the site redeploys.
+media:
+  input: media
+  output: /media
+
+content:
+  - name: site
+    label: Site, About & Look
+    type: file
+    path: content/site.json
+    fields:
+      - { name: title, label: Site title, type: string, required: true }
+      - { name: tagline, type: string }
+      - { name: intro, label: Homepage intro, type: text }
+      - name: about
+        label: About card
+        type: object
+        fields:
+          - { name: name, type: string }
+          - { name: blurb, type: text }
+          - { name: avatar, type: image }
+          - { name: email, type: string }
+          - name: socials
+            type: object
+            list: true
+            fields:
+              - { name: label, type: string }
+              - { name: url, type: string }
+      - name: inaturalist_username
+        label: iNaturalist username
+        type: string
+        description: Shows a small feed of your recent observations at the bottom of the Animals page. Leave empty to hide it.
+      - name: theme
+        label: Look & feel (colours)
+        type: object
+        description: Any CSS colour works, e.g. `#f3ecdc`.
+        fields:
+          - { name: paper, label: Paper (background), type: string }
+          - { name: card, label: Card / label stock, type: string }
+          - { name: ink, label: Ink (text), type: string }
+          - { name: accent, label: Accent (sealing wax), type: string }
+          - { name: accent_2, label: Accent 2 (leaves), type: string }
+          - { name: accent_3, label: Accent 3 (brass), type: string }
+      - name: branches
+        label: Tree branches
+        description: The labelled branches on the homepage tree, in order from left to right. `key` must stay one of animals, patterns, collected, rabbit-holes, works, about so the twigs know what to show.
+        type: object
+        list: true
+        fields:
+          - { name: key, type: string }
+          - { name: title, type: string }
+          - { name: catalog, label: Catalog number, type: string }
+          - { name: description, type: string }
+          - { name: link, type: string }
+
+  - name: animals
+    label: Animals
+    type: file
+    path: content/animals.json
+    fields:
+      - { name: intro, type: text }
+      - name: specimens
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Scientific name (species, genus, or order)
+            type: string
+            required: true
+            description: Just the name, e.g. `Danaus plexippus` or `Bombus`. The rest of the classification is looked up automatically. For mysteries, type the order (e.g. `Coleoptera`) and tick Unidentified.
+          - { name: common_name, label: Common name / nickname, type: string }
+          - name: image
+            type: image
+            description: GPS location is stripped automatically after upload; camera and date are kept.
+          - { name: locality, label: Locality (as vague as you like), type: string }
+          - { name: date, type: date }
+          - { name: unidentified, type: boolean, default: false }
+          - { name: fun_fact, label: Fun fact (optional), type: text }
+          - { name: notes, type: text }
+
+  - name: patterns
+    label: Patterns web
+    type: file
+    path: content/patterns.json
+    fields:
+      - { name: intro, type: text }
+      - name: items
+        label: Pictures
+        type: object
+        list: true
+        fields:
+          - { name: id, label: Short id (no spaces), type: string, required: true }
+          - { name: title, type: string }
+          - { name: image, type: image }
+          - { name: caption, type: text }
+      - name: threads
+        label: Threads ("reminds me of")
+        type: object
+        list: true
+        fields:
+          - { name: from, label: From (picture id), type: string }
+          - { name: to, label: To (picture id), type: string }
+          - { name: note, label: Note (optional), type: string }
+          - { name: color, label: Colour (optional), type: string }
+
+  - name: collected
+    label: Collected Images
+    type: file
+    path: content/collected.json
+    fields:
+      - { name: intro, type: text }
+      - name: images
+        type: object
+        list: true
+        fields:
+          - { name: image, type: image }
+          - { name: title, type: string }
+          - name: source
+            type: select
+            options: { values: [tumblr, tapestries.media, other] }
+          - { name: source_url, label: Source link, type: string }
+          - { name: aspect, label: Placeholder shape (e.g. 3/4), type: string }
+
+  - name: rabbit-holes
+    label: Rabbit Holes
+    type: file
+    path: content/rabbit-holes.json
+    fields:
+      - { name: intro, type: text }
+      - name: dossiers
+        type: object
+        list: true
+        fields:
+          - { name: slug, label: URL slug (no spaces), type: string, required: true }
+          - { name: title, type: string, required: true }
+          - { name: cover, type: image }
+          - { name: summary, type: text }
+          - { name: notes, type: text }
+          - name: gallery
+            type: object
+            list: true
+            fields:
+              - { name: image, type: image }
+              - { name: caption, type: string }
+          - name: sources
+            type: object
+            list: true
+            fields:
+              - { name: title, type: string }
+              - { name: url, type: string }
+          - name: timeline
+            label: Timeline (optional)
+            type: object
+            list: true
+            fields:
+              - { name: when, type: string }
+              - { name: what, type: text }
+          - name: chart
+            label: Bar chart (optional)
+            type: object
+            fields:
+              - { name: title, type: string }
+              - name: bars
+                type: object
+                list: true
+                fields:
+                  - { name: label, type: string }
+                  - { name: value, type: number }
+          - name: map
+            label: Map pin (optional)
+            type: object
+            fields:
+              - { name: lat, label: Latitude, type: number }
+              - { name: lon, label: Longitude, type: number }
+              - { name: zoom, type: number, default: 15 }
+          - name: facts
+            label: Fact sheet (optional)
+            type: object
+            list: true
+            fields:
+              - { name: key, type: string }
+              - { name: value, type: string }
+
+  - name: works
+    label: My Works
+    type: file
+    path: content/works.json
+    fields:
+      - { name: intro, type: text }
+      - name: projects
+        type: object
+        list: true
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: year, type: string }
+          - { name: image, type: image }
+          - { name: description, type: text }
+          - { name: link, type: string }
+          - { name: tags, type: string, list: true }
