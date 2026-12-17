@@ -133,8 +133,8 @@ body.home { overflow: hidden; height: 100vh; display: flex; flex-direction: colu
 body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: relative; min-height: 0; }
 #tree { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
 #tree.dragging { cursor: grabbing; }
-#tree .branch { fill: none; stroke: var(--ink); stroke-linecap: round; }
-#tree .twig { fill: none; stroke: var(--ink-soft); stroke-linecap: round; stroke-dasharray: 2 5; }
+#tree .iron { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+#tree .rivet, #tree .collar { fill: var(--ink); }
 #tree .node { cursor: pointer; }
 #tree .node rect { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; transition: fill .15s; }
 #tree .node:hover rect, #tree .node:focus rect { fill: #fff; stroke: var(--accent); }
@@ -142,10 +142,16 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 #tree .node .t-title { font-family: var(--font-display); font-size: 22px; font-style: italic; }
 #tree .node .t-cat { font-size: 10px; fill: var(--accent); letter-spacing: .08em; }
 #tree .node .t-desc { font-size: 10.5px; fill: var(--ink-soft); }
-#tree .node .string { stroke: var(--ink-soft); stroke-width: 1; }
-#tree .leaf { fill: var(--accent-2); opacity: .55; }
-#tree .leaf.l2 { fill: var(--accent-3); }
-#tree .leaf.l3 { fill: var(--accent); opacity: .35; }
+#tree .node .string { stroke: var(--ink); stroke-width: 1.6; }
+/* each section's own branches stay hidden until you hover / tap it */
+#tree .subs { opacity: 0; pointer-events: none; transition: opacity .2s; }
+#tree .hover-zone { fill: transparent; }
+#tree .section.open .subs { opacity: 1; pointer-events: auto; }
+#tree .subs .grow { stroke-dasharray: 1; stroke-dashoffset: 1; }
+#tree .section.open .subs .grow { animation: grow .55s ease-out forwards; }
+#tree .section.open .main rect { stroke: var(--accent); stroke-width: 2; }
+@keyframes grow { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { #tree .section.open .subs .grow { animation: none; stroke-dashoffset: 0; } }
 #tree .root-label { font-family: var(--font-label); font-size: 11px; fill: var(--ink-soft); letter-spacing: .12em; text-transform: uppercase; }
 #tree .ground { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 1 6; }
 
