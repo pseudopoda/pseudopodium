@@ -1,64 +1,85 @@
-/* The homepage: an interactive tree of life whose branches are the site's sections.
-   Drag to pan, wheel / pinch to zoom, click a label to follow the branch. */
+/* The homepage: a wrought-iron phylogenetic tree whose tips are the site's sections.
+   Only the section names show at first; hover (or tap) one and its own little
+   branches curl out of it. Drag to pan, wheel / pinch to zoom. */
 import { load, chrome, esc } from "./common.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("tree");
 const world = document.getElementById("world");
 
-// small seeded random so the tree grows the same way every visit
-function rng(seed) {
-  let s = seed >>> 0;
-  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-}
 const el = (tag, attrs = {}, parent) => {
   const n = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
   parent?.appendChild(n);
   return n;
 };
+const iron = (g, d, w = 3, cls = "iron") => el("path", { d, class: cls, "stroke-width": w, pathLength: 1 }, g);
 
-function wobblyPath(x1, y1, x2, y2, bend, r) {
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  const dx = x2 - x1, dy = y2 - y1;
-  const nx = -dy, ny = dx; // normal
-  const c1x = x1 + dx * 0.25 + nx * bend + (r() - 0.5) * 20;
-  const c1y = y1 + dy * 0.25 + ny * bend + (r() - 0.5) * 20;
-  const c2x = mx + dx * 0.25 - nx * bend * 0.4 + (r() - 0.5) * 20;
-  const c2y = my + dy * 0.25 - ny * bend * 0.4 + (r() - 0.5) * 20;
-  return { d: `M${x1},${y1} C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}`, pt: (t) => bez(t, [x1, y1], [c1x, c1y], [c2x, c2y], [x2, y2]) };
+/* A volute: a spiral that starts at (x, y) heading out at angle `rot` (radians)
+   and curls inward. dir = 1 curls clockwise, -1 counter-clockwise. */
+function scroll(x, y, r0, rot, dir = 1, turns = 1.6) {
+  const cx = x - r0 * Math.cos(rot), cy = y - r0 * Math.sin(rot);
+  const pts = [];
+  const N = 48;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, r = r0 * (1 - 0.85 * t), a = rot + dir * t * turns * Math.PI * 2;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return `M${pts.join(" L")}`;
 }
-function bez(t, p0, p1, p2, p3) {
-  const u = 1 - t;
-  return [0, 1].map((i) => u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i]);
-}
-
-function leaf(g, x, y, angle, size, cls, r) {
-  el("ellipse", { cx: x, cy: y, rx: size, ry: size * 0.45, class: `leaf ${cls}`, transform: `rotate(${angle} ${x} ${y})` }, g);
-  if (r() > 0.6) el("ellipse", { cx: x + 6, cy: y - 4, rx: size * 0.7, ry: size * 0.3, class: "leaf l2", transform: `rotate(${angle + 40} ${x + 6} ${y - 4})` }, g);
+/* a C-scroll pair hanging under a junction, like a gate bracket */
+function bracket(g, x, y, size, w = 2) {
+  iron(g, `M${x},${y} q${-size * 0.2},${size * 0.9} ${-size},${size * 0.9}` + scroll(x - size, y + size * 0.9, size * 0.38, Math.PI, 1).replace("M", " L"), w);
+  iron(g, `M${x},${y} q${size * 0.2},${size * 0.9} ${size},${size * 0.9}` + scroll(x + size, y + size * 0.9, size * 0.38, 0, -1).replace("M", " L"), w);
+  el("circle", { cx: x, cy: y, r: w + 2.5, class: "rivet" }, g);
 }
 
 function labelCard(g, { x, y, title, cat, desc, href }) {
-  const a = el("a", { href, class: "node", "data-href": href }, g);
+  const a = el("a", { href, class: "node main", "data-href": href }, g);
   const w = Math.max(title.length * 11 + 36, (desc || "").length * 6.3 + 28, 150);
   const h = desc ? 70 : 52;
-  el("line", { x1: x, y1: y, x2: x, y2: y + 18, class: "string" }, a);
-  el("circle", { cx: x, cy: y, r: 3, fill: "var(--ink)" }, a);
-  const gx = x - w / 2, gy = y + 18;
+  const gx = x - w / 2, gy = y - h - 14;
+  el("line", { x1: x, y1: y, x2: x, y2: gy + h, class: "string" }, a);
   el("rect", { x: gx, y: gy, width: w, height: h, rx: 3 }, a);
-  el("circle", { cx: x, cy: gy + 8, r: 3, fill: "var(--paper)", stroke: "var(--ink)" }, a); // tag hole
-  el("text", { x: gx + 12, y: gy + 22, class: "t-cat" }, a).textContent = cat || "";
-  el("text", { x: gx + 12, y: gy + 46, class: "t-title" }, a).textContent = title;
-  if (desc) el("text", { x: gx + 12, y: gy + 62, class: "t-desc" }, a).textContent = desc;
-  return a;
+  el("text", { x: gx + 12, y: gy + 20, class: "t-cat" }, a).textContent = cat || "";
+  el("text", { x: gx + 12, y: gy + 44, class: "t-title" }, a).textContent = title;
+  if (desc) el("text", { x: gx + 12, y: gy + 60, class: "t-desc" }, a).textContent = desc;
+  return { top: gy, w };
 }
 
 function smallTag(g, { x, y, text, href }) {
   const a = el("a", { href, class: "node", "data-href": href }, g);
-  const w = text.length * 6.6 + 16;
-  el("line", { x1: x, y1: y, x2: x, y2: y + 10, class: "string" }, a);
-  el("rect", { x: x - w / 2, y: y + 10, width: w, height: 20, rx: 2 }, a);
-  el("text", { x: x - w / 2 + 8, y: y + 24, style: "font-size:10.5px" }, a).textContent = text;
+  const w = text.length * 7.3 + 20;
+  el("rect", { x: x - w / 2, y: y - 26, width: w, height: 24, rx: 2 }, a);
+  el("text", { x: x - w / 2 + 9, y: y - 9, style: "font-size:12px" }, a).textContent = text;
+}
+
+/* Balanced binary clades over the sections, drawn as a cladogram. */
+function clade(lo, hi, xs, tipY, step) {
+  if (lo === hi) return { x: xs[lo], y: tipY, tip: lo, kids: [] };
+  const mid = Math.floor((lo + hi) / 2);
+  const kids = [clade(lo, mid, xs, tipY, step), clade(mid + 1, hi, xs, tipY, step)];
+  return { x: (kids[0].x + kids[1].x) / 2, y: Math.max(...kids.map((k) => k.y)) + step, kids };
+}
+
+function drawClade(g, node, depth) {
+  for (const k of node.kids) {
+    const w = Math.max(2.2, 5.5 - depth * 1.1);
+    const rise = Math.min(70, node.y - k.y);
+    // leave the junction sideways, sweep up into a straight stem
+    iron(g, `M${node.x},${node.y} Q${k.x},${node.y} ${k.x},${node.y - rise} L${k.x},${k.y}`, w);
+    // a little curl tucked into the elbow
+    const side = k.x < node.x ? 1 : -1;
+    iron(g, scroll(k.x, node.y - rise - 6, 11, side > 0 ? 0 : Math.PI, side > 0 ? -1 : 1, 1.3), 1.6);
+    drawClade(g, k, depth + 1);
+  }
+  if (node.kids.length) bracket(g, node.x, node.y, 26 - depth * 3, 1.8);
+}
+
+const sections = new Map(); // key → <g class="section">
+function openSection(sec, on) {
+  for (const s of sections.values()) if (s !== sec) s.classList.remove("open");
+  sec?.classList.toggle("open", on);
 }
 
 async function build() {
@@ -67,69 +88,73 @@ async function build() {
   document.getElementById("intro-text").textContent = site.intro || "";
   renderAbout(site);
 
-  // gather twig labels from the other sections (missing files are fine)
   const safe = (n) => load(n).catch(() => ({}));
-  const [animals, rabbit, works, patterns] = await Promise.all(["animals", "rabbit-holes", "works", "patterns"].map(safe));
+  const [rabbit, works, patterns, collected] = await Promise.all(["rabbit-holes", "works", "patterns", "collected"].map(safe));
   const subs = {
-    animals: [
-      ["Animalia", "animals.html#kingdom=Animalia"],
-      ["Plantae", "animals.html#kingdom=Plantae"],
-      ["Fungi", "animals.html#kingdom=Fungi"],
-    ],
-    "rabbit-holes": (rabbit.dossiers || []).slice(0, 4).map((d) => [d.title, `dossier.html?d=${encodeURIComponent(d.slug)}`]),
-    works: (works.projects || []).slice(0, 4).map((p) => [p.title, p.link || "works.html"]),
-    patterns: (patterns.items || []).slice(0, 4).map((p) => [p.title, `patterns.html#${encodeURIComponent(p.id)}`]),
+    animals: [["Animalia", "animals.html#kingdom=Animalia"], ["Plantae", "animals.html#kingdom=Plantae"], ["Fungi", "animals.html#kingdom=Fungi"]],
+    "rabbit-holes": (rabbit.dossiers || []).slice(0, 6).map((d) => [d.title, `dossier.html?d=${encodeURIComponent(d.slug)}`]),
+    works: (works.projects || []).slice(0, 6).map((p) => [p.title, p.link || "works.html"]),
+    patterns: (patterns.items || []).slice(0, 6).map((p) => [p.title, `patterns.html#${encodeURIComponent(p.id)}`]),
+    collected: [...new Set((collected.images || []).map((i) => i.source).filter(Boolean))].map((s) => [s, "collected.html"]),
   };
-
-  const r = rng(7);
-  const gB = el("g", {}, world), gL = el("g", {}, world), gN = el("g", {}, world);
-
-  // ground + trunk + roots
-  el("line", { x1: -900, y1: 420, x2: 900, y2: 420, class: "ground" }, gB);
-  el("path", { d: "M-34,430 C-26,300 -20,200 -6,90 L6,90 C20,200 26,300 34,430 Z", fill: "var(--ink)" }, gB);
-  for (let i = 0; i < 5; i++) {
-    const ang = -0.5 + i * 0.25;
-    el("path", { d: `M0,420 q${ang * 120},${30 + r() * 20} ${ang * 260},${50 + r() * 40}`, class: "branch", "stroke-width": 3 - Math.abs(ang) * 2 }, gB);
-  }
-  const rootLabel = el("text", { x: 0, y: 540, "text-anchor": "middle", class: "root-label" }, gB);
-  rootLabel.textContent = `${site.title} · root of everything`;
 
   const branches = site.branches || [];
   const n = branches.length;
-  const origin = [0, 100];
-  branches.forEach((b, i) => {
-    // fan the branches between ~-165° and ~-15°
-    const t = n === 1 ? 0.5 : i / (n - 1);
-    const ang = (-165 + t * 150) * (Math.PI / 180);
-    const R = 460 + (i % 2) * 110;
-    const tip = [origin[0] + Math.cos(ang) * R * 1.35, origin[1] + Math.sin(ang) * R];
-    const bend = (t - 0.5) * -0.35;
-    const p = wobblyPath(origin[0], origin[1], tip[0], tip[1], bend, r);
-    el("path", { d: p.d, class: "branch", "stroke-width": 9 }, gB);
-    el("path", { d: p.d, class: "branch", "stroke-width": 9, stroke: "var(--paper)", "stroke-dasharray": "1 26", opacity: 0.35 }, gB); // bark texture
+  const gap = 300, tipY = -260;
+  const xs = branches.map((_, i) => (i - (n - 1) / 2) * gap);
+  const gIron = el("g", {}, world), gSec = el("g", {}, world);
 
-    // leaves along the branch
-    for (let k = 0; k < 14; k++) {
-      const tt = 0.25 + r() * 0.75;
-      const [lx, ly] = p.pt(tt);
-      leaf(gL, lx + (r() - 0.5) * 30, ly + (r() - 0.5) * 30, r() * 180, 7 + r() * 8, r() > 0.8 ? "l3" : "", r);
+  // ---- ground, trunk and base scrolls ----
+  const groundY = 400;
+  el("line", { x1: -n * gap * 0.6, y1: groundY + 4, x2: n * gap * 0.6, y2: groundY + 4, class: "ground" }, gIron);
+  if (n) {
+    const root = clade(0, n - 1, xs, tipY, 105);
+    iron(gIron, `M${root.x - 5},${groundY} L${root.x - 5},${root.y + 6}`, 3.2);
+    iron(gIron, `M${root.x + 5},${groundY} L${root.x + 5},${root.y + 6}`, 3.2);
+    for (let y = root.y + 60; y < groundY - 40; y += 70) {
+      el("rect", { x: root.x - 9, y: y - 3, width: 18, height: 6, class: "collar" }, gIron);
+      iron(gIron, scroll(root.x - 9, y, 14, Math.PI, -1), 1.6);
+      iron(gIron, scroll(root.x + 9, y, 14, 0, 1), 1.6);
     }
+    // big volutes at the foot, like a gate's base
+    iron(gIron, `M${root.x - 5},${groundY} Q${root.x - 60},${groundY} ${root.x - 90},${groundY - 30}` + scroll(root.x - 90, groundY - 30, 26, Math.PI * 1.25, 1, 1.4).replace("M", " L"), 3);
+    iron(gIron, `M${root.x + 5},${groundY} Q${root.x + 60},${groundY} ${root.x + 90},${groundY - 30}` + scroll(root.x + 90, groundY - 30, 26, -Math.PI * 0.25, -1, 1.4).replace("M", " L"), 3);
+    drawClade(gIron, root, 0);
+    el("text", { x: root.x, y: groundY + 40, "text-anchor": "middle", class: "root-label" }, gIron).textContent = `${site.title} · root of everything`;
+  }
 
-    // twigs → sub-labels
-    const twigs = subs[b.key] || [];
-    twigs.forEach((s, j) => {
-      const tt = 0.45 + (j / Math.max(twigs.length, 1)) * 0.45;
-      const [sx, sy] = p.pt(tt);
-      const side = j % 2 ? 1 : -1;
-      const ex = sx + side * (90 + r() * 60) + Math.cos(ang) * 40;
-      const ey = sy - 60 - r() * 50;
-      const tp = wobblyPath(sx, sy, ex, ey, 0.15 * side, r);
-      el("path", { d: tp.d, class: "branch", "stroke-width": 2.5 }, gB);
-      leaf(gL, ex, ey - 4, r() * 180, 6, "l2", r);
-      smallTag(gN, { x: ex, y: ey, text: s[0].length > 26 ? s[0].slice(0, 25) + "…" : s[0], href: s[1] });
-    });
+  // ---- sections: a tip, a label, and hidden branches that curl out on hover ----
+  branches.forEach((b, i) => {
+    const x = xs[i];
+    const sec = el("g", { class: "section", "data-key": b.key }, gSec);
+    const gSubs = el("g", { class: "subs" }, sec);
+    // finial: two tiny curls where the stem meets the label
+    iron(sec, scroll(x, tipY, 9, Math.PI, -1, 1.2), 1.6);
+    iron(sec, scroll(x, tipY, 9, 0, 1, 1.2), 1.6);
+    const { top } = labelCard(sec, { x, y: tipY, title: b.title, cat: b.catalog, desc: b.description, href: b.link });
 
-    labelCard(gN, { x: tip[0], y: tip[1], title: b.title, cat: b.catalog, desc: b.description, href: b.link });
+    const items = subs[b.key] || [];
+    if (items.length) {
+      el("circle", { cx: x, cy: top - 120, r: 270, class: "hover-zone" }, gSubs);
+      items.forEach(([text, href], j) => {
+        const t = items.length === 1 ? 0.5 : j / (items.length - 1);
+        const ang = (-160 + t * 140) * (Math.PI / 180);
+        const R = 160 + (j % 2) * 70;
+        const ex = x + Math.cos(ang) * R * 1.15, ey = top + Math.sin(ang) * R;
+        const side = ex < x ? -1 : 1;
+        // stem leaves the card going up, then leans out to its tag, with a curl on the way
+        iron(gSubs, `M${x},${top} C${x},${top - 40} ${ex},${ey + 50} ${ex},${ey}`, 1.8, "iron grow");
+        const mx = (x + ex) / 2, my = (top + ey) / 2 + 10;
+        iron(gSubs, scroll(mx, my, 9, side > 0 ? Math.PI : 0, side > 0 ? 1 : -1, 1.3), 1.3, "iron grow");
+        smallTag(gSubs, { x: ex, y: ey, text: text.length > 26 ? text.slice(0, 25) + "…" : text, href });
+      });
+    }
+    sections.set(b.key, sec);
+    let closeTimer;
+    sec.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { clearTimeout(closeTimer); openSection(sec, true); } });
+    sec.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") closeTimer = setTimeout(() => sec.classList.remove("open"), 250); });
+    sec.addEventListener("focusin", () => openSection(sec, true));
+    sec.addEventListener("focusout", (e) => { if (!sec.contains(e.relatedTarget)) sec.classList.remove("open"); });
   });
 
   setupPanZoom();
@@ -194,7 +219,8 @@ function setupPanZoom() {
   const pointers = new Map();
   let moved = 0, pinchDist = 0;
   svg.addEventListener("pointerdown", (e) => {
-    svg.setPointerCapture(e.pointerId);
+    if (e.pointerType !== "touch" && !e.target.closest(".node")) svg.setPointerCapture(e.pointerId);
+    if (e.pointerType === "touch") svg.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     moved = 0;
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchDist = Math.hypot(a[0] - b[0], a[1] - b[1]); }
@@ -223,9 +249,12 @@ function setupPanZoom() {
   // clicking a label zooms into it, then follows the link (unless you were dragging)
   svg.addEventListener("click", async (e) => {
     const a = e.target.closest(".node");
-    if (!a) return;
+    if (!a) { if (moved <= 6) openSection(null, false); return; }
     e.preventDefault();
     if (e.detail !== 0 && moved > 6) return;
+    // on touch screens, the first tap on a section opens its branches; the second follows it
+    const sec = a.closest(".section");
+    if (a.classList.contains("main") && sec && sec.querySelector(".subs a") && !sec.classList.contains("open")) { openSection(sec, true); return; }
     const href = a.getAttribute("data-href");
     const b = a.getBBox();
     const W = svg.clientWidth, H = svg.clientHeight, k = Math.min(4, view.k * 2.6);
