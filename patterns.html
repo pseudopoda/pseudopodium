@@ -12,6 +12,13 @@
 </head>
 <body class="patterns-page">
 <main id="app"><p class="empty">Opening the drawer…</p></main>
-<script type="module" src="assets/js/patterns.js"></script>
+<script type="module">
+import { chrome, pageHead } from "./assets/js/common.js";
+import { mountPatterns } from "./assets/js/patterns.js";
+await chrome();
+const app = document.getElementById("app");
+app.innerHTML = pageHead({ title: "Patterns" }) + '<div id="web-host"></div>';
+mountPatterns(document.getElementById("web-host"));
+</script>
 </body>
 </html>

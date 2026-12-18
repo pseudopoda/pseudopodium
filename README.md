@@ -7,13 +7,12 @@ Plain HTML/CSS/JS, no build step, hosted on GitHub Pages.
 
 | Page | What it is | Content file |
 | --- | --- | --- |
-| `index.html` | The tree. Drag, zoom, click a branch. Also the About card. | `content/site.json` |
-| `animals.html` | Specimen cards, life list, taxonomy drawer, optional iNaturalist feed. Only a name is needed per entry; the classification is fetched from GBIF. | `content/animals.json` |
-| `patterns.html` | Draggable web of pictures with "reminds me of" threads and a Wander button. | `content/patterns.json` |
+| `index.html` | The tree: one coloured clade per section, hover to see its pictures, click to go in. About card pinned on top. | `content/site.json` |
+| `critters.html` | Specimen cards, life list, taxonomy drawer. Only a name is needed per entry; the classification is fetched from GBIF. | `content/animals.json` |
 | `collected.html` | Moodboard of saved images with source links. | `content/collected.json` |
-| `rabbit-holes.html` / `dossier.html?d=slug` | Research dossiers with optional timeline, chart, map and fact sheet. | `content/rabbit-holes.json` |
-| `works.html` | Projects. | `content/works.json` |
-| `about.html` | About card, full size. | `content/site.json` |
+| `patterns.html` | Draggable web of pictures with "reminds me of" threads and a Wander button. Shares a stem with Collected on the tree. | `content/patterns.json` |
+| `spirals.html` / `dossier.html?d=slug` | Research dossiers with optional timeline, chart, map and fact sheet. | `content/rabbit-holes.json` |
+| `works.html` | Projects, plus the iNaturalist feed. | `content/works.json` |
 
 Images go in `media/`. When photos are pushed there, `.github/workflows/photo-metadata.yml`
 strips GPS data and writes camera/date info to `media/exif.json`.

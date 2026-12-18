@@ -1,4 +1,4 @@
-/* Animals (and plants, fungi…): specimen cards + an auto-built taxonomy tree.
+/* Critters (animals, plants, fungi…): specimen cards + an auto-built taxonomy tree.
    Each entry only needs a name; the full classification comes from GBIF. */
 import { load, chrome, esc, picture, catno, pageHead, exif, src } from "./common.js";
 
@@ -33,7 +33,7 @@ function card(s, i, exifData) {
   <article class="card specimen" id="sp-${i}">
     ${picture(s.image, s.common_name || s.name)}
     <div class="body">
-      <div class="label"><span class="catno">${catno("AN", i)}</span> · ${esc(t.kingdom || "unsorted")}</div>
+      <div class="label"><span class="catno">${catno("CR", i)}</span> · ${esc(t.kingdom || "unsorted")}</div>
       <h3>${esc(s.common_name || s.name)}</h3>
       <div><i>${esc(s.name)}</i> ${s.unidentified ? '<span class="tag unid">unidentified</span>' : ""} ${!isSpecies && !s.unidentified && t.rank ? `<span class="tag">${esc(t.rank)} only</span>` : ""}</div>
       ${s.fun_fact ? `<div class="funfact">${esc(s.fun_fact)}</div>` : ""}
@@ -66,22 +66,22 @@ function buildTree(specimens) {
     return `<ul>${kids
       .map((c) => {
         const leafOnly = c.rank === "species";
-        const items = c.items.map(({ s, i }) => `<li class="sp">${esc(s.common_name || s.name)}${s.unidentified ? ' <span class="tag unid">unidentified</span>' : ""}<a class="jump" href="#sp-${i}">${catno("AN", i)}</a></li>`).join("");
+        const items = c.items.map(({ s, i }) => `<li class="sp">${esc(s.common_name || s.name)}${s.unidentified ? ' <span class="tag unid">unidentified</span>' : ""}<a class="jump" href="#sp-${i}">${catno("CR", i)}</a></li>`).join("");
         if (leafOnly)
-          return `<li><span class="rank">sp.</span><a class="sp" href="${wiki(c.name)}" target="_blank" rel="noopener">${esc(c.name)}</a> ${c.items.map(({ s, i }) => `<a class="jump" href="#sp-${i}" style="font-family:var(--font-label);font-size:.65rem">${catno("AN", i)}</a>`).join(" ")}</li>`;
+          return `<li><span class="rank">sp.</span><a class="sp" href="${wiki(c.name)}" target="_blank" rel="noopener">${esc(c.name)}</a> ${c.items.map(({ s, i }) => `<a class="jump" href="#sp-${i}" style="font-family:var(--font-label);font-size:.65rem">${catno("CR", i)}</a>`).join(" ")}</li>`;
         return `<li><details ${depth < 2 ? "open" : ""}><summary><span class="rank">${c.rank}</span><a href="${wiki(c.name)}" target="_blank" rel="noopener">${esc(c.name)}</a> <span class="count">(${count(c)})</span></summary>${render(c, depth + 1)}${items ? `<ul>${items}</ul>` : ""}</details></li>`;
       })
       .join("")}</ul>`;
   };
-  const unsorted = root.items.map(({ s, i }) => `<li class="sp">${esc(s.common_name || s.name)} <a class="jump" href="#sp-${i}">${catno("AN", i)}</a></li>`).join("");
+  const unsorted = root.items.map(({ s, i }) => `<li class="sp">${esc(s.common_name || s.name)} <a class="jump" href="#sp-${i}">${catno("CR", i)}</a></li>`).join("");
   return render(root, 0) + (unsorted ? `<ul><li><span class="rank">unsorted</span><ul>${unsorted}</ul></li></ul>` : "");
 }
 
 async function main() {
-  const site = await chrome();
+  await chrome();
   const data = await load("animals");
   const specimens = data.specimens || [];
-  app.innerHTML = pageHead({ title: "Animals", intro: data.intro }) + `<p class="empty">Looking up classifications…</p>`;
+  app.innerHTML = pageHead({ title: "Critters", intro: data.intro }) + `<p class="empty">Looking up classifications…</p>`;
   const [taxa, exifData] = await Promise.all([Promise.all(specimens.map((s) => classify(s.name))), exif()]);
   specimens.forEach((s, i) => (s.taxo = taxa[i]));
 
@@ -93,7 +93,7 @@ async function main() {
     <div class="stat"><span class="n">${specimens.filter((s) => s.unidentified).length}</span><span class="label">mysteries</span></div></div>`;
 
   app.innerHTML = `
-    ${pageHead({ title: "Animals", intro: data.intro, drawer: stats })}
+    ${pageHead({ title: "Critters", intro: data.intro, drawer: stats })}
     <div class="toolbar">
       <input type="search" id="q" placeholder="Search names, places…" aria-label="Search specimens">
       <select id="kingdom" aria-label="Kingdom"><option value="">All kingdoms</option>${kingdoms.map((k) => `<option>${esc(k)}</option>`).join("")}</select>
@@ -103,7 +103,6 @@ async function main() {
     <h2 style="margin-top:2.5rem">Taxonomy drawer</h2>
     <p class="muted" style="font-size:.95rem">Everything above, sorted into the tree of life. Names link to Wikipedia.</p>
     <div class="taxo-tree">${buildTree(specimens)}</div>
-    ${site.inaturalist_username ? `<section class="inat"><h2>Recently on iNaturalist</h2><iframe title="iNaturalist observations" style="width:100%;height:420px;border:1px solid var(--rule);background:#fff" srcdoc='${esc(`<script src="https://www.inaturalist.org/observations/${encodeURIComponent(site.inaturalist_username)}.widget?layout=small&limit=12&order=desc&order_by=observed_on"><\/script>`)}'></iframe></section>` : ""}
   `;
 
   const q = document.getElementById("q"), ks = document.getElementById("kingdom"), un = document.getElementById("unid");

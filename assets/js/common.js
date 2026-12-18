@@ -3,12 +3,11 @@
 
 const NAV = [
   ["index.html", "Tree"],
-  ["animals.html", "Animals"],
-  ["patterns.html", "Patterns"],
+  ["critters.html", "Critters"],
   ["collected.html", "Collected"],
-  ["rabbit-holes.html", "Rabbit Holes"],
-  ["works.html", "Works"],
-  ["about.html", "About"],
+  ["patterns.html", "Patterns"],
+  ["spirals.html", "Spirals"],
+  ["works.html", "My Works"],
 ];
 
 const cache = {};
@@ -60,7 +59,7 @@ export async function chrome() {
   header.className = "site-header";
   header.innerHTML = `
     <a class="brand" href="index.html">${esc(site.title)}<small>${esc(site.tagline || "")}</small></a>
-    <nav aria-label="Sections">${NAV.map(([href, label]) => `<a href="${href}" ${href === here || (here === "dossier.html" && href === "rabbit-holes.html") ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
+    <nav aria-label="Sections">${NAV.map(([href, label]) => `<a href="${href}" ${href === here || (here === "dossier.html" && href === "spirals.html") ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
   document.body.prepend(header);
   if (!document.body.classList.contains("home")) {
     const footer = document.createElement("footer");

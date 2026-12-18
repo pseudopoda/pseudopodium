@@ -30,7 +30,7 @@ content:
       - name: inaturalist_username
         label: iNaturalist username
         type: string
-        description: Shows a small feed of your recent observations at the bottom of the Animals page. Leave empty to hide it.
+        description: Shows a feed of your recent observations on the My Works page. Leave empty to hide it.
       - name: theme
         label: Look & feel (colours)
         type: object
@@ -44,7 +44,7 @@ content:
           - { name: accent_3, label: Accent 3 (brass), type: string }
       - name: branches
         label: Tree branches
-        description: The labelled branches on the homepage tree, in order from left to right. `key` must stay one of animals, patterns, collected, rabbit-holes, works, about so the twigs know what to show.
+        description: The labelled branches on the homepage tree, in order from left to right. `key` must stay one of critters, collected, patterns, spirals, works so the tree knows which pictures to hang on each branch.
         type: object
         list: true
         fields:
@@ -53,9 +53,13 @@ content:
           - { name: catalog, label: Catalog number, type: string }
           - { name: description, type: string }
           - { name: link, type: string }
+          - { name: color, label: Branch colour, type: string }
+          - name: family
+            type: string
+            description: Branches next to each other with the same family name share one stem and fork near the top, like Collected Images and Patterns.
 
   - name: animals
-    label: Animals
+    label: Critters
     type: file
     path: content/animals.json
     fields:
@@ -123,7 +127,7 @@ content:
           - { name: aspect, label: Placeholder shape (e.g. 3/4), type: string }
 
   - name: rabbit-holes
-    label: Rabbit Holes
+    label: Spirals
     type: file
     path: content/rabbit-holes.json
     fields:

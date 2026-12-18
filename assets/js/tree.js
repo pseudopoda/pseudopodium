@@ -1,9 +1,12 @@
-/* The homepage: a wrought-iron phylogenetic tree whose tips are the site's sections.
-   Only the section names show at first; hover (or tap) one and its own little
-   branches curl out of it. Drag to pan, wheel / pinch to zoom. */
-import { load, chrome, esc } from "./common.js";
+/* The homepage: a colourful phylogenetic tree. Each section is a clade with a
+   straight, thick branch. Hover (or tap) a clade and its side branches appear,
+   each ending in an arrow pointing at a labelled thumbnail.
+   Drag or two-finger scroll to move; pinch or ctrl/⌘ + scroll to zoom. */
+import { load, chrome, esc, src } from "./common.js";
 
 const NS = "http://www.w3.org/2000/svg";
+const viewport = document.getElementById("viewport");
+const stage = document.getElementById("stage");
 const svg = document.getElementById("tree");
 const world = document.getElementById("world");
 
@@ -13,73 +16,45 @@ const el = (tag, attrs = {}, parent) => {
   parent?.appendChild(n);
   return n;
 };
-const iron = (g, d, w = 3, cls = "iron") => el("path", { d, class: cls, "stroke-width": w, pathLength: 1 }, g);
+const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
-/* A volute: a spiral that starts at (x, y) heading out at angle `rot` (radians)
-   and curls inward. dir = 1 curls clockwise, -1 counter-clockwise. */
-function scroll(x, y, r0, rot, dir = 1, turns = 1.6) {
-  const cx = x - r0 * Math.cos(rot), cy = y - r0 * Math.sin(rot);
-  const pts = [];
-  const N = 48;
-  for (let i = 0; i <= N; i++) {
-    const t = i / N, r = r0 * (1 - 0.85 * t), a = rot + dir * t * turns * Math.PI * 2;
-    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+/* thick straight branch with an arrowhead at (x2, y2) */
+function arrow(g, x1, y1, x2, y2, color, w) {
+  const a = Math.atan2(y2 - y1, x2 - x1), head = w * 2.2;
+  const bx = x2 - Math.cos(a) * head, by = y2 - Math.sin(a) * head;
+  el("line", { x1, y1, x2: bx, y2: by, stroke: color, "stroke-width": w, "stroke-linecap": "round" }, g);
+  const px = Math.cos(a + Math.PI / 2) * head * 0.75, py = Math.sin(a + Math.PI / 2) * head * 0.75;
+  el("path", { d: `M${x2},${y2} L${bx + px},${by + py} L${bx - px},${by - py} Z`, fill: color }, g);
+}
+
+/* thumbnail + white label, centred on (x, y) */
+function thumb(g, { x, y, text, href, image }) {
+  const W = 120, H = 90, L = 26;
+  const a = el("a", { href, class: "node thumb", "data-href": href }, g);
+  el("rect", { x: x - W / 2 - 4, y: y - H / 2 - 4, width: W + 8, height: H + L + 8, class: "thumb-bg" }, a);
+  if (image) el("image", { href: src(image), x: x - W / 2, y: y - H / 2, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }, a);
+  else {
+    el("rect", { x: x - W / 2, y: y - H / 2, width: W, height: H, class: "thumb-ph" }, a);
+    el("text", { x, y: y + 4, "text-anchor": "middle", class: "thumb-ph-t" }, a).textContent = "image pending";
   }
-  return `M${pts.join(" L")}`;
-}
-/* a C-scroll pair hanging under a junction, like a gate bracket */
-function bracket(g, x, y, size, w = 2) {
-  iron(g, `M${x},${y} q${-size * 0.2},${size * 0.9} ${-size},${size * 0.9}` + scroll(x - size, y + size * 0.9, size * 0.38, Math.PI, 1).replace("M", " L"), w);
-  iron(g, `M${x},${y} q${size * 0.2},${size * 0.9} ${size},${size * 0.9}` + scroll(x + size, y + size * 0.9, size * 0.38, 0, -1).replace("M", " L"), w);
-  el("circle", { cx: x, cy: y, r: w + 2.5, class: "rivet" }, g);
+  el("text", { x, y: y + H / 2 + 18, "text-anchor": "middle", class: "thumb-label" }, a).textContent = trunc(text, 18);
 }
 
-function labelCard(g, { x, y, title, cat, desc, href }) {
+/* the clade's name box with a little arrow pointing down at the branch */
+function header(g, { x, y, title, desc, href, color }) {
   const a = el("a", { href, class: "node main", "data-href": href }, g);
-  const w = Math.max(title.length * 11 + 36, (desc || "").length * 6.3 + 28, 150);
-  const h = desc ? 70 : 52;
-  const gx = x - w / 2, gy = y - h - 14;
-  el("line", { x1: x, y1: y, x2: x, y2: gy + h, class: "string" }, a);
-  el("rect", { x: gx, y: gy, width: w, height: h, rx: 3 }, a);
-  el("text", { x: gx + 12, y: gy + 20, class: "t-cat" }, a).textContent = cat || "";
-  el("text", { x: gx + 12, y: gy + 44, class: "t-title" }, a).textContent = title;
-  if (desc) el("text", { x: gx + 12, y: gy + 60, class: "t-desc" }, a).textContent = desc;
-  return { top: gy, w };
+  const w = Math.max(title.length * 13 + 40, (desc || "").length * 6.6 + 30, 170), h = desc ? 62 : 46;
+  el("rect", { x: x - w / 2, y: y - h - 34, width: w, height: h, fill: color, class: "head" }, a);
+  el("text", { x, y: y - h - 34 + 28, "text-anchor": "middle", class: "t-title" }, a).textContent = title;
+  if (desc) el("text", { x, y: y - h - 34 + 47, "text-anchor": "middle", class: "t-desc" }, a).textContent = desc;
+  el("path", { d: `M${x - 8},${y - 34} L${x + 8},${y - 34} L${x + 8},${y - 22} L${x + 16},${y - 22} L${x},${y - 6} L${x - 16},${y - 22} L${x - 8},${y - 22} Z`, fill: color }, a);
 }
 
-function smallTag(g, { x, y, text, href }) {
-  const a = el("a", { href, class: "node", "data-href": href }, g);
-  const w = text.length * 7.3 + 20;
-  el("rect", { x: x - w / 2, y: y - 26, width: w, height: 24, rx: 2 }, a);
-  el("text", { x: x - w / 2 + 9, y: y - 9, style: "font-size:12px" }, a).textContent = text;
-}
-
-/* Balanced binary clades over the sections, drawn as a cladogram. */
-function clade(lo, hi, xs, tipY, step) {
-  if (lo === hi) return { x: xs[lo], y: tipY, tip: lo, kids: [] };
-  const mid = Math.floor((lo + hi) / 2);
-  const kids = [clade(lo, mid, xs, tipY, step), clade(mid + 1, hi, xs, tipY, step)];
-  return { x: (kids[0].x + kids[1].x) / 2, y: Math.max(...kids.map((k) => k.y)) + step, kids };
-}
-
-function drawClade(g, node, depth) {
-  for (const k of node.kids) {
-    const w = Math.max(2.2, 5.5 - depth * 1.1);
-    const rise = Math.min(70, node.y - k.y);
-    // leave the junction sideways, sweep up into a straight stem
-    iron(g, `M${node.x},${node.y} Q${k.x},${node.y} ${k.x},${node.y - rise} L${k.x},${k.y}`, w);
-    // a little curl tucked into the elbow
-    const side = k.x < node.x ? 1 : -1;
-    iron(g, scroll(k.x, node.y - rise - 6, 11, side > 0 ? 0 : Math.PI, side > 0 ? -1 : 1, 1.3), 1.6);
-    drawClade(g, k, depth + 1);
-  }
-  if (node.kids.length) bracket(g, node.x, node.y, 26 - depth * 3, 1.8);
-}
-
-const sections = new Map(); // key → <g class="section">
+const sections = [];
 function openSection(sec, on) {
-  for (const s of sections.values()) if (s !== sec) s.classList.remove("open");
+  for (const s of sections) if (s !== sec) s.classList.remove("open");
   sec?.classList.toggle("open", on);
+  if (on && sec && sec.parentNode.lastChild !== sec) sec.parentNode.appendChild(sec); // bring to front
 }
 
 async function build() {
@@ -89,75 +64,96 @@ async function build() {
   renderAbout(site);
 
   const safe = (n) => load(n).catch(() => ({}));
-  const [rabbit, works, patterns, collected] = await Promise.all(["rabbit-holes", "works", "patterns", "collected"].map(safe));
-  const subs = {
-    animals: [["Animalia", "animals.html#kingdom=Animalia"], ["Plantae", "animals.html#kingdom=Plantae"], ["Fungi", "animals.html#kingdom=Fungi"]],
-    "rabbit-holes": (rabbit.dossiers || []).slice(0, 6).map((d) => [d.title, `dossier.html?d=${encodeURIComponent(d.slug)}`]),
-    works: (works.projects || []).slice(0, 6).map((p) => [p.title, p.link || "works.html"]),
-    patterns: (patterns.items || []).slice(0, 6).map((p) => [p.title, `patterns.html#${encodeURIComponent(p.id)}`]),
-    collected: [...new Set((collected.images || []).map((i) => i.source).filter(Boolean))].map((s) => [s, "collected.html"]),
+  const [animals, collected, patterns, spirals, works] = await Promise.all(["animals", "collected", "patterns", "rabbit-holes", "works"].map(safe));
+  const kids = {
+    critters: (animals.specimens || []).map((s, i) => ({ text: s.common_name || s.name, href: `critters.html#sp-${i}`, image: s.image })),
+    collected: (collected.images || []).map((c) => ({ text: c.title || c.source || "image", href: "collected.html", image: c.image })),
+    patterns: (patterns.items || []).map((p) => ({ text: p.title, href: `patterns.html#${encodeURIComponent(p.id)}`, image: p.image })),
+    spirals: (spirals.dossiers || []).map((d) => ({ text: d.title, href: `dossier.html?d=${encodeURIComponent(d.slug)}`, image: d.cover })),
+    works: [
+      ...(works.projects || []).map((p) => ({ text: p.title, href: p.link || "works.html", image: p.image })),
+      { text: "iNaturalist", href: "works.html#inaturalist", image: "" },
+    ],
   };
 
   const branches = site.branches || [];
-  const n = branches.length;
-  const gap = 300, tipY = -260;
-  const xs = branches.map((_, i) => (i - (n - 1) / 2) * gap);
-  const gIron = el("g", {}, world), gSec = el("g", {}, world);
+  const palette = ["#9fdcb3", "#aab4f2", "#f2b8c6", "#f0d38a", "#b9e3ef", "#d9c2f0"];
+  const trunkColor = "#aab4f2";
 
-  // ---- ground, trunk and base scrolls ----
-  const groundY = 400;
-  el("line", { x1: -n * gap * 0.6, y1: groundY + 4, x2: n * gap * 0.6, y2: groundY + 4, class: "ground" }, gIron);
-  if (n) {
-    const root = clade(0, n - 1, xs, tipY, 105);
-    iron(gIron, `M${root.x - 5},${groundY} L${root.x - 5},${root.y + 6}`, 3.2);
-    iron(gIron, `M${root.x + 5},${groundY} L${root.x + 5},${root.y + 6}`, 3.2);
-    for (let y = root.y + 60; y < groundY - 40; y += 70) {
-      el("rect", { x: root.x - 9, y: y - 3, width: 18, height: 6, class: "collar" }, gIron);
-      iron(gIron, scroll(root.x - 9, y, 14, Math.PI, -1), 1.6);
-      iron(gIron, scroll(root.x + 9, y, 14, 0, 1), 1.6);
-    }
-    // big volutes at the foot, like a gate's base
-    iron(gIron, `M${root.x - 5},${groundY} Q${root.x - 60},${groundY} ${root.x - 90},${groundY - 30}` + scroll(root.x - 90, groundY - 30, 26, Math.PI * 1.25, 1, 1.4).replace("M", " L"), 3);
-    iron(gIron, `M${root.x + 5},${groundY} Q${root.x + 60},${groundY} ${root.x + 90},${groundY - 30}` + scroll(root.x + 90, groundY - 30, 26, -Math.PI * 0.25, -1, 1.4).replace("M", " L"), 3);
-    drawClade(gIron, root, 0);
-    el("text", { x: root.x, y: groundY + 40, "text-anchor": "middle", class: "root-label" }, gIron).textContent = `${site.title} · root of everything`;
-  }
+  // trunk
+  const gTrunk = el("g", {}, world);
+  el("rect", { x: -28, y: 0, width: 56, height: 160, fill: trunkColor }, gTrunk);
 
-  // ---- sections: a tip, a label, and hidden branches that curl out on hover ----
+  const gSec = el("g", {}, world);
+  const gStems = el("g", {}, world); // shared family stems sit under everything else
+  world.insertBefore(gStems, gSec);
+
+  // neighbouring branches with the same `family` share one stem and fork near the top
+  const slots = [];
   branches.forEach((b, i) => {
-    const x = xs[i];
-    const sec = el("g", { class: "section", "data-key": b.key }, gSec);
-    const gSubs = el("g", { class: "subs" }, sec);
-    // finial: two tiny curls where the stem meets the label
-    iron(sec, scroll(x, tipY, 9, Math.PI, -1, 1.2), 1.6);
-    iron(sec, scroll(x, tipY, 9, 0, 1, 1.2), 1.6);
-    const { top } = labelCard(sec, { x, y: tipY, title: b.title, cat: b.catalog, desc: b.description, href: b.link });
-
-    const items = subs[b.key] || [];
-    if (items.length) {
-      el("circle", { cx: x, cy: top - 120, r: 270, class: "hover-zone" }, gSubs);
-      items.forEach(([text, href], j) => {
-        const t = items.length === 1 ? 0.5 : j / (items.length - 1);
-        const ang = (-160 + t * 140) * (Math.PI / 180);
-        const R = 160 + (j % 2) * 70;
-        const ex = x + Math.cos(ang) * R * 1.15, ey = top + Math.sin(ang) * R;
-        const side = ex < x ? -1 : 1;
-        // stem leaves the card going up, then leans out to its tag, with a curl on the way
-        iron(gSubs, `M${x},${top} C${x},${top - 40} ${ex},${ey + 50} ${ex},${ey}`, 1.8, "iron grow");
-        const mx = (x + ex) / 2, my = (top + ey) / 2 + 10;
-        iron(gSubs, scroll(mx, my, 9, side > 0 ? Math.PI : 0, side > 0 ? 1 : -1, 1.3), 1.3, "iron grow");
-        smallTag(gSubs, { x: ex, y: ey, text: text.length > 26 ? text.slice(0, 25) + "…" : text, href });
-      });
+    const last = slots[slots.length - 1];
+    if (b.family && last && last.family === b.family) last.members.push({ b, i });
+    else slots.push({ family: b.family, members: [{ b, i }] });
+  });
+  const L = 980;
+  slots.forEach((slot, si) => {
+    const t = slots.length === 1 ? 0.5 : si / (slots.length - 1);
+    const ang = ((-165 + t * 150) * Math.PI) / 180; // fan from upper-left to upper-right
+    const color0 = slot.members[0].b.color || palette[slot.members[0].i % palette.length];
+    if (slot.members.length === 1) return clade(slot.members[0], 0, 0, ang, L, color0);
+    // family: a shared stem to a fork, then one sister branch per member
+    const fx = Math.cos(ang) * L * 0.38, fy = Math.sin(ang) * L * 0.38;
+    el("line", { x1: 0, y1: 0, x2: fx, y2: fy, stroke: color0, "stroke-width": 22, "stroke-linecap": "round" }, gStems);
+    el("circle", { cx: fx, cy: fy, r: 15, fill: color0 }, gStems);
+    if (slot.family) {
+      const lx = fx + Math.cos(ang + Math.PI / 2) * 40, ly = fy + Math.sin(ang + Math.PI / 2) * 40 + 4;
+      const lbl = el("text", { x: lx, y: ly, "text-anchor": lx < fx ? "end" : "start", class: "family-label" }, gStems);
+      lbl.textContent = slot.family;
     }
-    sections.set(b.key, sec);
-    let closeTimer;
-    sec.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { clearTimeout(closeTimer); openSection(sec, true); } });
-    sec.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") closeTimer = setTimeout(() => sec.classList.remove("open"), 250); });
-    sec.addEventListener("focusin", () => openSection(sec, true));
-    sec.addEventListener("focusout", (e) => { if (!sec.contains(e.relatedTarget)) sec.classList.remove("open"); });
+    const m = slot.members.length, spread = 0.62; // radians between sisters
+    slot.members.forEach((mem, k) => {
+      const a2 = ang + (k - (m - 1) / 2) * spread;
+      clade(mem, fx, fy, a2, L * 0.75, mem.b.color || color0);
+    });
   });
 
-  setupPanZoom();
+  function clade({ b }, ox, oy, ang, len, color) {
+    const ex = ox + Math.cos(ang) * len, ey = oy + Math.sin(ang) * len;
+    const sec = el("g", { class: "section", "data-key": b.key }, gSec);
+    const gSide = el("g", { class: "subs" }, sec);
+    el("line", { x1: ox, y1: oy, x2: ex, y2: ey, stroke: color, "stroke-width": 18, "stroke-linecap": "round", class: "stem" }, sec);
+    header(sec, { x: ex, y: ey, title: b.title, desc: b.description, href: b.link, color });
+
+    // side branches: alternate sides along the clade, each ending in an arrow → thumbnail
+    const items = (kids[b.key] || []).slice(0, 6);
+    if (items.length) {
+      items.forEach((it, j) => {
+        const tt = 0.2 + (items.length === 1 ? 0.4 : (j / (items.length - 1)) * 0.58);
+        const sx = ox + (ex - ox) * tt, sy = oy + (ey - oy) * tt;
+        const side = j % 2 ? 1 : -1;
+        const sa = ang + side * (Math.PI / 3.2);
+        const tx = sx + Math.cos(sa) * 140, ty = sy + Math.sin(sa) * 140;
+        arrow(gSide, sx, sy, tx, ty, color, 10);
+        el("circle", { cx: sx, cy: sy, r: 9, fill: color }, gSide);
+        thumb(gSide, { x: tx + Math.cos(sa) * 72, y: ty + Math.sin(sa) * 62, ...it });
+      });
+    }
+    sections.push(sec);
+    let closeTimer;
+    sec.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { clearTimeout(closeTimer); openSection(sec, true); } });
+    sec.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") closeTimer = setTimeout(() => sec.classList.remove("open"), 350); });
+    sec.addEventListener("focusin", () => openSection(sec, true));
+    sec.addEventListener("focusout", (e) => { if (!sec.contains(e.relatedTarget)) sec.classList.remove("open"); });
+  }
+
+  el("text", { x: 0, y: 200, "text-anchor": "middle", class: "root-label" }, gTrunk).textContent = `${site.title} · root of everything`;
+
+  // size the svg to its drawing; from here on only the CSS transform of #stage changes
+  const bb = world.getBBox(), pad = 40;
+  svg.setAttribute("viewBox", `${bb.x - pad} ${bb.y - pad} ${bb.width + pad * 2} ${bb.height + pad * 2}`);
+  svg.setAttribute("width", bb.width + pad * 2);
+  svg.setAttribute("height", bb.height + pad * 2);
+  setupPanZoom(bb.width + pad * 2, bb.height + pad * 2);
 }
 
 function renderAbout(site) {
@@ -167,7 +163,7 @@ function renderAbout(site) {
     <button class="close" aria-label="Hide about card" title="Hide">×</button>
     <div class="body">
       <span class="label">Keeper of the collection</span>
-      ${a.avatar ? `<img class="avatar" src="${esc(a.avatar.replace(/^\//, ""))}" alt="">` : ""}
+      ${a.avatar ? `<img class="avatar" src="${esc(src(a.avatar))}" alt="">` : ""}
       <h2>${esc(a.name)}</h2>
       <p>${esc(a.blurb)}</p>
       <div class="links">
@@ -179,21 +175,31 @@ function renderAbout(site) {
   document.getElementById("about-toggle").onclick = () => card.classList.toggle("hidden");
 }
 
-/* ---------- pan / zoom ---------- */
-function setupPanZoom() {
-  const bbox = world.getBBox();
-  let view = { x: 0, y: 0, k: 1 };
-  const apply = () => world.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
-  const fit = () => {
-    const W = svg.clientWidth, H = svg.clientHeight;
-    const k = Math.min(W / (bbox.width + 120), H / (bbox.height + 120));
-    view = { k, x: W / 2 - (bbox.x + bbox.width / 2) * k, y: H / 2 - (bbox.y + bbox.height / 2) * k + 20 };
+/* ---------- pan / zoom ----------
+   The tree is drawn once; moving and zooming only change a CSS transform on
+   #stage, batched to one update per frame, so the browser can do it on the GPU. */
+function setupPanZoom(W, H) {
+  let view = { x: 0, y: 0, k: 1 }, raf = 0, idle = 0;
+  const apply = () => {
+    raf ||= requestAnimationFrame(() => {
+      raf = 0;
+      stage.style.transform = `translate3d(${view.x}px,${view.y}px,0) scale(${view.k})`;
+    });
+    // keep a GPU layer while moving; drop it when idle so the text re-renders sharp
+    stage.style.willChange = "transform";
+    clearTimeout(idle);
+    idle = setTimeout(() => (stage.style.willChange = "auto"), 180);
   };
-  const animateTo = (target, ms = 450) =>
+  const fitView = () => {
+    const w = viewport.clientWidth, h = viewport.clientHeight - 70; // leave room for the buttons
+    const k = Math.min(w / W, h / H) * 0.96;
+    return { k, x: (w - W * k) / 2, y: (h - H * k) / 2 };
+  };
+  const animateTo = (target, ms = 380) =>
     new Promise((res) => {
       const from = { ...view }, t0 = performance.now();
       const step = (now) => {
-        const t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3);
         view = { x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e, k: from.k + (target.k - from.k) * e };
         apply();
         t < 1 ? requestAnimationFrame(step) : res();
@@ -201,70 +207,82 @@ function setupPanZoom() {
       requestAnimationFrame(step);
     });
   const zoomAt = (px, py, factor) => {
-    const k = Math.max(0.2, Math.min(6, view.k * factor));
+    const k = Math.max(0.15, Math.min(5, view.k * factor));
     view.x = px - ((px - view.x) * k) / view.k;
     view.y = py - ((py - view.y) * k) / view.k;
     view.k = k;
     apply();
   };
-  fit(); apply();
-  window.addEventListener("resize", () => { fit(); apply(); });
+  view = fitView(); apply();
+  window.addEventListener("resize", () => { view = fitView(); apply(); });
 
-  svg.addEventListener("wheel", (e) => {
+  // trackpad: two-finger scroll pans, pinch (sent as ctrl+wheel) zooms. Mouse: ctrl/⌘+wheel zooms.
+  viewport.addEventListener("wheel", (e) => {
     e.preventDefault();
-    const rect = svg.getBoundingClientRect();
-    zoomAt(e.clientX - rect.left, e.clientY - rect.top, Math.exp(-e.deltaY * 0.0015));
+    const r = viewport.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) {
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-dy * 0.01));
+    } else {
+      view.x -= e.deltaX; view.y -= e.deltaY; apply();
+    }
   }, { passive: false });
+  // Safari's own pinch gesture events
+  let gStart = 1;
+  viewport.addEventListener("gesturestart", (e) => { e.preventDefault(); gStart = view.k; });
+  viewport.addEventListener("gesturechange", (e) => {
+    e.preventDefault();
+    const r = viewport.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, (gStart * e.scale) / view.k);
+  });
 
   const pointers = new Map();
   let moved = 0, pinchDist = 0;
-  svg.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "touch" && !e.target.closest(".node")) svg.setPointerCapture(e.pointerId);
-    if (e.pointerType === "touch") svg.setPointerCapture(e.pointerId);
+  viewport.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button, .about-card")) return;
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     moved = 0;
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchDist = Math.hypot(a[0] - b[0], a[1] - b[1]); }
-    svg.classList.add("dragging");
   });
-  svg.addEventListener("pointermove", (e) => {
+  viewport.addEventListener("pointermove", (e) => {
     if (!pointers.has(e.pointerId)) return;
     const [px, py] = pointers.get(e.pointerId);
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     if (pointers.size === 1) {
-      view.x += e.clientX - px; view.y += e.clientY - py;
-      moved += Math.abs(e.clientX - px) + Math.abs(e.clientY - py);
-      apply();
+      const dx = e.clientX - px, dy = e.clientY - py;
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 4) { viewport.classList.add("dragging"); if (!viewport.hasPointerCapture(e.pointerId)) viewport.setPointerCapture(e.pointerId); }
+      view.x += dx; view.y += dy; apply();
     } else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      const rect = svg.getBoundingClientRect();
-      zoomAt((a[0] + b[0]) / 2 - rect.left, (a[1] + b[1]) / 2 - rect.top, d / (pinchDist || d));
+      const r = viewport.getBoundingClientRect();
+      zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / (pinchDist || d));
       pinchDist = d; moved += 10;
     }
   });
-  const up = (e) => { pointers.delete(e.pointerId); if (!pointers.size) svg.classList.remove("dragging"); };
-  svg.addEventListener("pointerup", up);
-  svg.addEventListener("pointercancel", up);
+  const up = (e) => { pointers.delete(e.pointerId); if (!pointers.size) viewport.classList.remove("dragging"); };
+  viewport.addEventListener("pointerup", up);
+  viewport.addEventListener("pointercancel", up);
 
-  // clicking a label zooms into it, then follows the link (unless you were dragging)
   svg.addEventListener("click", async (e) => {
     const a = e.target.closest(".node");
-    if (!a) { if (moved <= 6) openSection(null, false); return; }
+    if (!a) { if (moved <= 4) openSection(null, false); return; }
     e.preventDefault();
-    if (e.detail !== 0 && moved > 6) return;
-    // on touch screens, the first tap on a section opens its branches; the second follows it
+    if (e.detail !== 0 && moved > 4) return;
+    // touch screens: first tap on a clade's name shows its branches, second tap goes in
     const sec = a.closest(".section");
-    if (a.classList.contains("main") && sec && sec.querySelector(".subs a") && !sec.classList.contains("open")) { openSection(sec, true); return; }
-    const href = a.getAttribute("data-href");
-    const b = a.getBBox();
-    const W = svg.clientWidth, H = svg.clientHeight, k = Math.min(4, view.k * 2.6);
-    await animateTo({ k, x: W / 2 - (b.x + b.width / 2) * k, y: H / 2 - (b.y + b.height / 2) * k }, 420);
-    location.href = href;
+    if (a.classList.contains("main") && sec?.querySelector(".subs a") && !sec.classList.contains("open")) { openSection(sec, true); return; }
+    const b = a.getBoundingClientRect(), r = viewport.getBoundingClientRect();
+    const cx = b.left + b.width / 2 - r.left, cy = b.top + b.height / 2 - r.top;
+    const k = Math.min(5, view.k * 1.8);
+    await animateTo({ k, x: r.width / 2 - ((cx - view.x) / view.k) * k, y: r.height / 2 - ((cy - view.y) / view.k) * k }, 320);
+    location.href = a.getAttribute("data-href");
   });
 
-  document.getElementById("zoom-in").onclick = () => zoomAt(svg.clientWidth / 2, svg.clientHeight / 2, 1.3);
-  document.getElementById("zoom-out").onclick = () => zoomAt(svg.clientWidth / 2, svg.clientHeight / 2, 1 / 1.3);
-  document.getElementById("zoom-reset").onclick = () => { const save = { ...view }; fit(); const t = { ...view }; view = save; animateTo(t); };
+  document.getElementById("zoom-in").onclick = () => zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.35);
+  document.getElementById("zoom-out").onclick = () => zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / 1.35);
+  document.getElementById("zoom-reset").onclick = () => animateTo(fitView());
 }
 
 build();

@@ -35,12 +35,12 @@ function map(m) {
   const list = data.dossiers || [];
   const i = list.findIndex((d) => d.slug === slug);
   const app = document.getElementById("app");
-  if (i < 0) { app.innerHTML = `<p class="empty">That dossier isn't on file. <a href="rabbit-holes.html">Back to the shelf</a>.</p>`; return; }
+  if (i < 0) { app.innerHTML = `<p class="empty">That dossier isn't on file. <a href="spirals.html">Back to the shelf</a>.</p>`; return; }
   const d = list[i];
   document.title = `${d.title} · ${document.title.split(" · ").pop()}`;
   app.innerHTML = `
   <article class="dossier">
-    <p class="label"><a href="rabbit-holes.html">← Rabbit Holes</a> · <span class="catno">${catno("RH", i)}</span></p>
+    <p class="label"><a href="spirals.html">← Spirals</a> · <span class="catno">${catno("SP", i)}</span></p>
     <h1>${esc(d.title)}</h1>
     <figure class="cover">${picture(d.cover, d.title)}</figure>
     ${d.summary ? `<p class="summary">${esc(d.summary)}</p>` : ""}

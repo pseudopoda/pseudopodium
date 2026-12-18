@@ -60,8 +60,8 @@ p { margin: 0 0 1em; }
   display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.5rem;
   padding: 1rem clamp(1rem, 4vw, 2.5rem);
   border-bottom: 1px solid var(--rule);
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  position: sticky; top: 0; z-index: 20; backdrop-filter: blur(4px);
+  background: var(--paper);
+  position: sticky; top: 0; z-index: 20;
 }
 .site-header .brand { font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); text-decoration: none; font-style: italic; }
 .site-header .brand small { font-family: var(--font-label); font-style: normal; font-size: .65rem; color: var(--ink-soft); margin-left: .5rem; letter-spacing: .1em; text-transform: uppercase; }
@@ -131,33 +131,31 @@ input[type="search"], select { background: var(--card); border: 1px solid var(--
 /* ---------- homepage tree ---------- */
 body.home { overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
 body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: relative; min-height: 0; }
-#tree { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
-#tree.dragging { cursor: grabbing; }
-#tree .iron { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
-#tree .rivet, #tree .collar { fill: var(--ink); }
+#viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+#viewport.dragging { cursor: grabbing; }
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#tree { display: block; overflow: visible; }
 #tree .node { cursor: pointer; }
-#tree .node rect { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; transition: fill .15s; }
-#tree .node:hover rect, #tree .node:focus rect { fill: #fff; stroke: var(--accent); }
-#tree .node text { font-family: var(--font-label); fill: var(--ink); }
-#tree .node .t-title { font-family: var(--font-display); font-size: 22px; font-style: italic; }
-#tree .node .t-cat { font-size: 10px; fill: var(--accent); letter-spacing: .08em; }
-#tree .node .t-desc { font-size: 10.5px; fill: var(--ink-soft); }
-#tree .node .string { stroke: var(--ink); stroke-width: 1.6; }
-/* each section's own branches stay hidden until you hover / tap it */
-#tree .subs { opacity: 0; pointer-events: none; transition: opacity .2s; }
-#tree .hover-zone { fill: transparent; }
+#tree .head { stroke: none; }
+#tree .main:hover .head, #tree .section.open .head { filter: saturate(1.4) brightness(.97); }
+#tree .t-title { font-family: var(--font-display); font-size: 24px; font-weight: 600; fill: var(--ink); }
+#tree .t-desc { font-family: var(--font-label); font-size: 11px; fill: var(--ink); opacity: .75; }
+#tree .thumb-bg { fill: #fff; stroke: var(--rule); }
+#tree .thumb:hover .thumb-bg { stroke: var(--ink); stroke-width: 2; }
+#tree .thumb-ph { fill: var(--paper-2); }
+#tree .thumb-ph-t { font-family: var(--font-label); font-size: 9px; fill: var(--ink-soft); text-transform: uppercase; letter-spacing: .08em; }
+#tree .thumb-label { font-family: var(--font-display); font-size: 14px; font-weight: 500; fill: var(--ink); }
+/* each clade's side branches stay hidden until you hover / tap it */
+#tree .subs { opacity: 0; pointer-events: none; transition: opacity .18s; }
 #tree .section.open .subs { opacity: 1; pointer-events: auto; }
-#tree .subs .grow { stroke-dasharray: 1; stroke-dashoffset: 1; }
-#tree .section.open .subs .grow { animation: grow .55s ease-out forwards; }
-#tree .section.open .main rect { stroke: var(--accent); stroke-width: 2; }
-@keyframes grow { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { #tree .section.open .subs .grow { animation: none; stroke-dashoffset: 0; } }
-#tree .root-label { font-family: var(--font-label); font-size: 11px; fill: var(--ink-soft); letter-spacing: .12em; text-transform: uppercase; }
-#tree .ground { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 1 6; }
+#tree .family-label { font-family: var(--font-label); font-size: 13px; fill: var(--ink-soft); letter-spacing: .1em; text-transform: uppercase; }
+#tree .root-label { font-family: var(--font-label); font-size: 13px; fill: var(--ink-soft); letter-spacing: .12em; text-transform: uppercase; }
 
-.tree-hud { position: absolute; left: clamp(1rem,3vw,2rem); bottom: clamp(1rem,3vw,2rem); display: flex; gap: .5rem; flex-wrap: wrap; z-index: 5; }
+.tree-hud { position: absolute; left: clamp(1rem,3vw,2rem); bottom: clamp(1rem,3vw,2rem); display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; z-index: 5; }
+.tree-hud .hint { margin: 0 0 0 .6rem; max-width: 46ch; font-size: .85rem; color: var(--ink-soft); background: color-mix(in srgb, var(--paper) 85%, transparent); }
 .tree-title {
   position: absolute; top: clamp(1rem,3vw,2rem); left: clamp(1rem,3vw,2rem); max-width: 34ch; pointer-events: none; z-index: 5;
+  background: color-mix(in srgb, var(--paper) 85%, transparent); padding: .4rem .7rem .2rem; border-radius: 4px;
 }
 .tree-title h1 { margin-bottom: .2rem; }
 .tree-title p { color: var(--ink-soft); font-size: .95rem; }
@@ -207,7 +205,7 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 .inat iframe, .inat .inat-widget { max-width: 100%; }
 
 /* ---------- patterns web ---------- */
-body.patterns-page main { max-width: none; }
+
 #web-wrap { position: relative; height: 75vh; min-height: 480px; border: 1px solid var(--rule); background: var(--card); border-radius: var(--radius); overflow: hidden; }
 #web { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; cursor: grab; }
 #web .thread { fill: none; stroke-width: 1.6; stroke-linecap: round; opacity: .75; }
@@ -276,3 +274,4 @@ body.patterns-page main { max-width: none; }
 
 .empty { color: var(--ink-soft); font-style: italic; padding: 2rem 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
