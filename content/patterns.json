@@ -1,24 +1,93 @@
 {
-  "intro": "Things that remind me of other things. Drag the pictures around, hover a thread to read why they're tied together, or press Wander and let the web walk you somewhere.",
   "items": [
-    { "id": "lichen", "title": "Lichen on a gravestone", "image": "", "caption": "Concentric crusty rings." },
-    { "id": "contour", "title": "Topographic map", "image": "", "caption": "Contour lines on a hiking map." },
-    { "id": "agate", "title": "Sliced agate", "image": "", "caption": "Banded mineral, polished." },
-    { "id": "treering", "title": "Tree rings", "image": "", "caption": "A stump at the trailhead." },
-    { "id": "wing", "title": "Dragonfly wing", "image": "", "caption": "Veins like leaded glass." },
-    { "id": "leadglass", "title": "Church window", "image": "", "caption": "Leaded glass, chipped." },
-    { "id": "mud", "title": "Cracked mud", "image": "", "caption": "Dry pond bottom." },
-    { "id": "giraffe", "title": "Giraffe coat", "image": "", "caption": "Zoo trip." }
+    {
+      "id": "lichen",
+      "title": "Lichen on a gravestone",
+      "caption": "Concentric crusty rings."
+    },
+    {
+      "id": "contour",
+      "title": "Topographic map",
+      "caption": "Contour lines on a hiking map."
+    },
+    {
+      "id": "agate",
+      "title": "Sliced agate",
+      "caption": "Banded mineral, polished."
+    },
+    {
+      "id": "treering",
+      "title": "Tree rings",
+      "caption": "A stump at the trailhead."
+    },
+    {
+      "id": "wing",
+      "title": "Dragonfly wing",
+      "caption": "Veins like leaded glass."
+    },
+    {
+      "id": "leadglass",
+      "title": "Church window",
+      "caption": "Leaded glass, chipped."
+    },
+    {
+      "id": "mud",
+      "title": "Cracked mud",
+      "caption": "Dry pond bottom."
+    },
+    {
+      "id": "giraffe",
+      "title": "Giraffe coat",
+      "caption": "Zoo trip."
+    }
   ],
   "threads": [
-    { "from": "lichen", "to": "treering", "note": "rings that record time", "color": "#3f6b5a" },
-    { "from": "treering", "to": "contour", "note": "nested lines", "color": "" },
-    { "from": "contour", "to": "agate", "note": "a map of a stone", "color": "#a4462f" },
-    { "from": "agate", "to": "treering", "note": "", "color": "" },
-    { "from": "wing", "to": "leadglass", "note": "cells held by thin lines", "color": "#c79a3b" },
-    { "from": "leadglass", "to": "mud", "note": "", "color": "" },
-    { "from": "mud", "to": "giraffe", "note": "polygons that crack apart", "color": "#a4462f" },
-    { "from": "giraffe", "to": "wing", "note": "Voronoi everywhere", "color": "" },
-    { "from": "lichen", "to": "mud", "note": "surfaces drying out", "color": "" }
+    {
+      "from": "lichen",
+      "to": "treering",
+      "note": "rings that record time",
+      "color": "#3f6b5a"
+    },
+    {
+      "from": "treering",
+      "to": "contour",
+      "note": "nested lines"
+    },
+    {
+      "from": "contour",
+      "to": "agate",
+      "note": "a map of a stone",
+      "color": "#a4462f"
+    },
+    {
+      "from": "agate",
+      "to": "treering"
+    },
+    {
+      "from": "wing",
+      "to": "leadglass",
+      "note": "cells held by thin lines",
+      "color": "#c79a3b"
+    },
+    {
+      "from": "leadglass",
+      "to": "mud"
+    },
+    {
+      "from": "mud",
+      "to": "giraffe",
+      "note": "polygons that crack apart",
+      "color": "#a4462f"
+    },
+    {
+      "from": "giraffe",
+      "to": "wing",
+      "note": "Voronoi everywhere"
+    },
+    {
+      "from": "lichen",
+      "to": "mud",
+      "note": "surfaces drying out"
+    }
   ]
 }
