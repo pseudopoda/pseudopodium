@@ -143,17 +143,24 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 #tree .t-title { font-family: var(--font-display); font-size: 24px; font-style: italic; fill: var(--ink); }
 #tree .t-cat { font-family: var(--font-label); font-size: 10px; letter-spacing: .1em; fill: var(--accent); text-transform: uppercase; }
 #tree .t-desc { font-family: var(--font-label); font-size: 10.5px; fill: var(--ink-soft); }
-#tree .thumb-bg { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
-#tree .thumb:hover .thumb-bg { stroke: var(--accent); stroke-width: 2.5; }
+#tree .thumb-bg { fill: var(--card); stroke: var(--ink); stroke-width: 1; }
+#tree .thumb:hover .thumb-bg { stroke: var(--accent); stroke-width: 2; }
 #tree .thumb-ph { fill: var(--paper-2); }
-#tree .thumb-ph-t { font-family: var(--font-label); font-size: 9px; fill: var(--ink-soft); text-transform: uppercase; letter-spacing: .08em; }
-#tree .thumb-label { font-family: var(--font-display); font-size: 13px; font-style: italic; fill: var(--ink); }
+#tree .thumb-ph-t { font-family: var(--font-label); font-size: 7px; fill: var(--ink-soft); text-transform: uppercase; letter-spacing: .08em; }
+#tree .thumb-label { font-family: var(--font-display); font-size: 9.5px; font-style: italic; fill: var(--ink); }
 #tree .family-label, #tree .root-label { font-family: var(--font-label); font-size: 13px; fill: var(--ink-soft); letter-spacing: .12em; text-transform: uppercase; }
 
 /* mini previews stay hidden until you hover (or click) a clade, then sprout out */
 #tree .subs { opacity: 0; pointer-events: none; transition: opacity .2s; }
 #tree .subs.open { opacity: 1; pointer-events: auto; }
 #tree .subs .grow { stroke-dasharray: 1; stroke-dashoffset: 1; }
+#tree .grove { opacity: 0; pointer-events: none; }
+#tree .grove.on { opacity: 1; pointer-events: auto; }
+#tree .grove .grow2 { stroke-dasharray: 1; stroke-dashoffset: 1; }
+#tree .grove.on .grow2 { animation: draw .7s ease-out var(--d) forwards; }
+#tree .grove .pop { opacity: 0; }
+#tree .grove.on .pop { animation: pop .35s cubic-bezier(.3,1.6,.5,1) var(--d) forwards; }
+@keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
 #tree .subs.open .grow { animation: draw .45s ease-out forwards; }
 
 /* on load, the tree unfurls from the trunk up */
@@ -165,7 +172,8 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 @keyframes fade { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   #tree .draw, #tree .subs .grow { stroke-dashoffset: 0; animation: none !important; }
-  #tree .fade { opacity: 1; animation: none !important; }
+  #tree .fade, #tree .grove .pop { opacity: 1; animation: none !important; }
+  #tree .grove .grow2 { stroke-dashoffset: 0; animation: none !important; }
 }
 
 .tree-hud { position: absolute; left: clamp(1rem,3vw,2rem); bottom: clamp(1rem,3vw,2rem); display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; z-index: 5; }

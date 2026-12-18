@@ -1,7 +1,8 @@
 /* The homepage: a black, curly tree of life that unfurls when the page loads.
    Each section is a wavy clade ending in a curl and a catalog label. Hover a
-   clade to see mini previews sprout off it; click it to zoom in on that branch,
-   then click a preview (or the label again) to open it.
+   label and tiny previews sprout from it; click it and the tree zooms in while
+   new branches unfurl from the label, each growing a picture. Click a picture
+   (or the label again) to open it.
    Drag or two-finger scroll to move; pinch or ctrl/⌘ + scroll to zoom. */
 import { load, chrome, esc, src } from "./common.js";
 
@@ -52,17 +53,27 @@ function ink(g, d, w, delay, cls = "") {
   return el("path", { d, "stroke-width": w, class: `ink draw ${cls}`, pathLength: 1, style: `animation-delay:${delay}s` }, g);
 }
 
-/* mini preview: a small framed thumbnail with a label */
-function thumb(g, { x, y, text, href, image }) {
-  const W = 110, H = 82, L = 24;
+/* tiny preview on hover: a little framed picture, no caption */
+function tinyThumb(g, { x, y, text, href, image }) {
+  const W = 30, H = 23;
   const a = el("a", { href, class: "node thumb", "data-href": href }, g);
-  el("rect", { x: x - W / 2 - 4, y: y - H / 2 - 4, width: W + 8, height: H + L + 8, class: "thumb-bg" }, a);
+  el("title", {}, a).textContent = text;
+  el("rect", { x: x - W / 2 - 2, y: y - H / 2 - 2, width: W + 4, height: H + 4, class: "thumb-bg" }, a);
+  if (image) el("image", { href: src(image), x: x - W / 2, y: y - H / 2, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }, a);
+  else el("rect", { x: x - W / 2, y: y - H / 2, width: W, height: H, class: "thumb-ph" }, a);
+}
+
+/* picture that grows on a new branch once you click into a clade */
+function grownThumb(g, { x, y, text, href, image, delay }) {
+  const W = 66, H = 50;
+  const a = el("a", { href, class: "node thumb pop", "data-href": href, style: `--d:${delay}s;transform-origin:${x}px ${y}px` }, g);
+  el("rect", { x: x - W / 2 - 3, y: y - H / 2 - 3, width: W + 6, height: H + 20, class: "thumb-bg" }, a);
   if (image) el("image", { href: src(image), x: x - W / 2, y: y - H / 2, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }, a);
   else {
     el("rect", { x: x - W / 2, y: y - H / 2, width: W, height: H, class: "thumb-ph" }, a);
-    el("text", { x, y: y + 4, "text-anchor": "middle", class: "thumb-ph-t" }, a).textContent = "image pending";
+    el("text", { x, y: y + 3, "text-anchor": "middle", class: "thumb-ph-t" }, a).textContent = "pending";
   }
-  el("text", { x, y: y + H / 2 + 17, "text-anchor": "middle", class: "thumb-label" }, a).textContent = trunc(text, 17);
+  el("text", { x, y: y + H / 2 + 12, "text-anchor": "middle", class: "thumb-label" }, a).textContent = trunc(text, 14);
 }
 
 /* the clade's catalog label, hanging above the curl at the branch tip */
@@ -75,6 +86,7 @@ function header(g, { x, y, title, cat, desc, href, delay }) {
   el("text", { x, y: top + 17, "text-anchor": "middle", class: "t-cat" }, a).textContent = cat || "";
   el("text", { x, y: top + 40, "text-anchor": "middle", class: "t-title" }, a).textContent = title;
   if (desc) el("text", { x, y: top + 57, "text-anchor": "middle", class: "t-desc" }, a).textContent = desc;
+  return { left: x - w / 2, top, w, h };
 }
 
 const sections = [];
@@ -86,7 +98,13 @@ function openSection(sec, on) {
 }
 // keep each clade's previews (drawn on a top layer) in step with its open state
 new MutationObserver((muts) => {
-  for (const m of muts) m.target.subs?.classList.toggle("open", m.target.classList.contains("open"));
+  for (const m of muts) {
+    const sec = m.target;
+    if (!sec.subs) continue;
+    const isFocused = sec.classList.contains("focused");
+    sec.subs.classList.toggle("open", sec.classList.contains("open") && !isFocused);
+    sec.grove.classList.toggle("on", isFocused);
+  }
 }).observe(world, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
 async function build() {
@@ -147,25 +165,42 @@ async function build() {
   function clade(b, ox, oy, ang, len, flip, delay) {
     const ex = ox + Math.cos(ang) * len, ey = oy + Math.sin(ang) * len;
     const sec = el("g", { class: "section", "data-key": b.key }, gSec);
-    const gSide = el("g", { class: "subs" }, gSubsLayer);
-    sec.subs = gSide;
+    const gSide = el("g", { class: "subs" }, gSubsLayer); // tiny previews (hover)
+    const gGrove = el("g", { class: "grove" }, gSubsLayer); // branches that grow on click
+    sec.subs = gSide; sec.grove = gGrove;
     const stem = ink(sec, wave(ox, oy, ex, ey, 22, 210, flip), 9, delay, "stem");
     // a pair of curls at the tip, like a fern unrolling
     ink(sec, curl(ex, ey, 14, ang - 0.6, -1), 4, delay + 0.6);
     ink(sec, curl(ex, ey, 11, ang + 0.6, 1), 3.5, delay + 0.65);
-    header(sec, { x: ex, y: ey - 6, title: b.title, cat: b.catalog, desc: b.description, href: b.link, delay: delay + 0.8 });
+    const box = header(sec, { x: ex, y: ey - 6, title: b.title, cat: b.catalog, desc: b.description, href: b.link, delay: delay + 0.8 });
 
-    // mini previews: curly side shoots, hidden until you hover the clade
-    const items = (kids[b.key] || []).slice(0, 6);
-    const total = stem.getTotalLength();
-    items.forEach((it, j) => {
-      const tt = 0.22 + (items.length === 1 ? 0.4 : (j / (items.length - 1)) * 0.56);
-      const p = stem.getPointAtLength(total * tt);
+    const items = kids[b.key] || [];
+    const cx = box.left + box.w / 2, top = box.top;
+
+    // hover: tiny previews on little curly twigs sprouting from the top of the label box
+    const few = items.slice(0, 6);
+    few.forEach((it, j) => {
+      const t = few.length === 1 ? 0.5 : j / (few.length - 1);
+      const ox = box.left + 14 + t * (box.w - 28);
+      const a = ((-150 + t * 120) * Math.PI) / 180;
+      const tx = ox + Math.cos(a) * 26, ty = top + Math.sin(a) * 30;
+      el("path", { d: wave(ox, top, tx, ty, 4, 20, j % 2 ? 1 : -1), "stroke-width": 1.6, class: "ink grow", pathLength: 1 }, gSide);
+      tinyThumb(gSide, { x: tx + Math.cos(a) * 16, y: ty + Math.sin(a) * 14 - 2, ...it });
+    });
+
+    // click: new branches unfurl out of the box, each growing a picture at its tip
+    const many = items.slice(0, 10);
+    many.forEach((it, j) => {
+      const t = many.length === 1 ? 0.5 : j / (many.length - 1);
+      const a = ((-168 + t * 156) * Math.PI) / 180;
+      const r = j % 2 ? 210 : 140;
+      const ox = cx + Math.cos(a) * box.w * 0.3, oy = top;
+      const tx = cx + Math.cos(a) * r * 1.25, ty = top + Math.sin(a) * r;
       const side = j % 2 ? 1 : -1;
-      const sa = ang + side * (Math.PI / 3);
-      const tx = p.x + Math.cos(sa) * 120, ty = p.y + Math.sin(sa) * 120;
-      el("path", { d: wave(p.x, p.y, tx, ty, 10, 60, side) + curl(tx, ty, 9, sa, side).replace("M", " L"), "stroke-width": 3.5, class: "ink grow", pathLength: 1 }, gSide);
-      thumb(gSide, { x: tx + Math.cos(sa) * 68, y: ty + Math.sin(sa) * 58, ...it });
+      const delay = 0.55 + j * 0.09;
+      const ang2 = Math.atan2(ty - oy, tx - ox);
+      el("path", { d: wave(ox, oy, tx, ty, 9, 60, side) + curl(tx, ty, 6, ang2, side).replace("M", " L"), "stroke-width": 2.6, class: "ink grow2", pathLength: 1, style: `--d:${delay}s` }, gGrove);
+      grownThumb(gGrove, { x: tx + Math.cos(ang2) * 40, y: ty + Math.sin(ang2) * 34 - 6, delay: delay + 0.45, ...it });
     });
     sections.push(sec);
     let closeTimer;
@@ -303,7 +338,7 @@ function setupPanZoom(W, H) {
     const k = Math.min(5, Math.min(r.width / ww, (r.height - 70) / wh) * fill);
     return animateTo({ k, x: r.width / 2 - (wx + ww / 2) * k, y: (r.height - 70) / 2 - (wy + wh / 2) * k }, ms);
   };
-  const unfocus = () => { if (!focused) return; const f = focused; focused = null; f.classList.remove("open"); animateTo(fitView(), 600); };
+  const unfocus = () => { if (!focused) return; const f = focused; focused = null; f.classList.remove("open", "focused"); animateTo(fitView(), 600); };
 
   svg.addEventListener("click", async (e) => {
     const a = e.target.closest(".node");
@@ -312,13 +347,15 @@ function setupPanZoom(W, H) {
     if (e.detail !== 0 && moved > 4) return;
     // first click on a clade's label zooms the tree in on that branch; the next click opens it
     const sec = a.closest(".section");
-    if (a.classList.contains("main") && sec && sec !== focused && sec.subs.querySelector("a")) {
+    if (a.classList.contains("main") && sec && sec !== focused && sec.grove.querySelector("a")) {
       const prev = focused; focused = sec;
-      prev?.classList.remove("open");
+      prev?.classList.remove("open", "focused");
       openSection(sec, true);
-      const r1 = sec.getBoundingClientRect(), r2 = sec.subs.getBoundingClientRect();
+      // zoom onto the label and the space its new branches will grow into
+      const r1 = a.getBoundingClientRect(), r2 = sec.grove.getBoundingClientRect();
       const left = Math.min(r1.left, r2.left), top = Math.min(r1.top, r2.top);
-      await zoomToRect({ left, top, width: Math.max(r1.right, r2.right) - left, height: Math.max(r1.bottom, r2.bottom) - top });
+      sec.classList.add("focused"); // starts the branches growing (with a delay while we zoom)
+      await zoomToRect({ left, top, width: Math.max(r1.right, r2.right) - left, height: Math.max(r1.bottom, r2.bottom) - top }, 0.78, 600);
       return;
     }
     const b = a.getBoundingClientRect(), r = viewport.getBoundingClientRect();
