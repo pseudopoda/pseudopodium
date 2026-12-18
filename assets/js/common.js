@@ -2,7 +2,7 @@
    theme from content/site.json, and draws the header & footer. */
 
 const NAV = [
-  ["index.html", "Tree"],
+  ["index.html", "Home"],
   ["critters.html", "Critters"],
   ["collected.html", "Collected"],
   ["patterns.html", "Patterns"],

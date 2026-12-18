@@ -129,7 +129,7 @@ input[type="search"], select { background: var(--card); border: 1px solid var(--
 }
 
 /* ---------- homepage tree ---------- */
-body.home { overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+body.home { overflow: hidden; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
 body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: relative; min-height: 0; }
 #viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 #viewport.dragging { cursor: grabbing; }
@@ -182,12 +182,6 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 
 .tree-hud { position: absolute; left: clamp(1rem,3vw,2rem); bottom: clamp(1rem,3vw,2rem); display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; z-index: 5; }
 .tree-hud .hint { margin: 0 0 0 .6rem; max-width: 46ch; font-size: .85rem; color: var(--ink-soft); background: color-mix(in srgb, var(--paper) 85%, transparent); }
-.tree-title {
-  position: absolute; top: clamp(1rem,3vw,2rem); left: clamp(1rem,3vw,2rem); max-width: 34ch; pointer-events: none; z-index: 5;
-  background: color-mix(in srgb, var(--paper) 85%, transparent); padding: .4rem .7rem .2rem; border-radius: 4px;
-}
-.tree-title h1 { margin-bottom: .2rem; }
-.tree-title p { color: var(--ink-soft); font-size: .95rem; }
 
 /* About card (floats on the homepage, also used on about.html) */
 .about-card {
@@ -203,8 +197,15 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 .about-card .close { position: absolute; top: .3rem; right: .4rem; border: 0; box-shadow: none; background: none; padding: .2rem .35rem; font-size: .9rem; }
 .about-card.hidden { display: none; }
 @media (max-width: 700px) {
-  .about-card { top: auto; bottom: 4.5rem; right: 1rem; transform: none; }
-  .tree-title p { display: none; }
+  .about-card { top: auto; bottom: 4.2rem; left: .75rem; right: .75rem; width: auto; transform: none; max-height: 55vh; overflow: auto; }
+  .site-header { padding: .6rem .9rem; gap: .2rem; }
+  .site-header .brand small { display: none; }
+  .site-header nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; gap: 1rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .site-header nav::-webkit-scrollbar { display: none; }
+  .site-header nav a { white-space: nowrap; }
+  .tree-hud { left: .75rem; bottom: .75rem; gap: .4rem; }
+  .tree-hud button { padding: .4rem .6rem; }
+  .tree-hud .hint { display: none; }
 }
 
 /* ---------- animals ---------- */
