@@ -18,6 +18,7 @@ const el = (tag, attrs = {}, parent) => {
   parent?.appendChild(n);
   return n;
 };
+const SLOW = 2.2; // stretch every grow-in delay so the tree grows in slowly
 const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
 /* A wavy line: a run of smooth quadratic curves that sway from side to side. */
@@ -50,13 +51,13 @@ function curl(x, y, r0, rot, dir = 1, turns = 1.4) {
 
 /* a branch stroke that draws itself in: `delay` seconds after load */
 function ink(g, d, w, delay, cls = "") {
-  return el("path", { d, "stroke-width": w, class: `ink draw ${cls}`, pathLength: 1, style: `animation-delay:${delay}s` }, g);
+  return el("path", { d, "stroke-width": w, class: `ink draw ${cls}`, pathLength: 1, style: `animation-delay:${(delay * SLOW).toFixed(2)}s` }, g);
 }
 
 /* tiny preview on hover: a little framed picture, no caption */
-function tinyThumb(g, { x, y, text, href, image }) {
+function tinyThumb(g, { x, y, text, href, image, delay = 0 }) {
   const W = 30, H = 23;
-  const a = el("a", { href, class: "node thumb", "data-href": href }, g);
+  const a = el("a", { href, class: "node thumb tiny", "data-href": href, style: `--d:${delay}s` }, g);
   el("title", {}, a).textContent = text;
   el("rect", { x: x - W / 2 - 2, y: y - H / 2 - 2, width: W + 4, height: H + 4, class: "thumb-bg" }, a);
   if (image) el("image", { href: src(image), x: x - W / 2, y: y - H / 2, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }, a);
@@ -78,7 +79,7 @@ function grownThumb(g, { x, y, text, href, image, delay }) {
 
 /* the clade's catalog label, hanging above the curl at the branch tip */
 function header(g, { x, y, title, cat, desc, href, delay }) {
-  const a = el("a", { href, class: "node main fade", "data-href": href, style: `animation-delay:${delay}s` }, g);
+  const a = el("a", { href, class: "node main fade", "data-href": href, style: `animation-delay:${(delay * SLOW).toFixed(2)}s` }, g);
   const w = Math.max(title.length * 13 + 40, (desc || "").length * 6.6 + 30, 170), h = desc ? 66 : 50;
   const top = y - h - 26;
   el("line", { x1: x, y1: y, x2: x, y2: top + h, class: "string" }, a);
@@ -133,7 +134,7 @@ async function build() {
   ink(gTrunk, wave(0, 230, 0, 0, 10, 115, -1), 8, 0.1);
   ink(gTrunk, `M0,228 Q-50,236 -80,224` + curl(-80, 224, 16, Math.PI * 1.1, 1).replace("M", " L"), 5, 0.2);
   ink(gTrunk, `M0,228 Q50,236 80,224` + curl(80, 224, 16, -Math.PI * 0.1, -1).replace("M", " L"), 5, 0.2);
-  el("text", { x: 0, y: 280, "text-anchor": "middle", class: "root-label fade", style: "animation-delay:.4s" }, gTrunk).textContent = `${site.title} · root of everything`;
+  el("text", { x: 0, y: 280, "text-anchor": "middle", class: "root-label fade", style: "animation-delay:1s" }, gTrunk).textContent = `${site.title} · root of everything`;
 
   const gStems = el("g", {}, world);
   const gSec = el("g", {}, world);
@@ -156,7 +157,7 @@ async function build() {
     ink(gStems, wave(0, 0, fx, fy, 16, 200, flip), 12, 0.5);
     if (slot.family) {
       const lx = fx + Math.cos(ang + Math.PI / 2) * 44, ly = fy + Math.sin(ang + Math.PI / 2) * 44 + 4;
-      el("text", { x: lx, y: ly, "text-anchor": lx < fx ? "end" : "start", class: "family-label fade", style: "animation-delay:1.2s" }, gStems).textContent = slot.family;
+      el("text", { x: lx, y: ly, "text-anchor": lx < fx ? "end" : "start", class: "family-label fade", style: "animation-delay:2.8s" }, gStems).textContent = slot.family;
     }
     const m = slot.members.length;
     slot.members.forEach((b, k) => clade(b, fx, fy, ang + (k - (m - 1) / 2) * 0.62, L * 0.72, k % 2 ? 1 : -1, 1.1));
@@ -184,8 +185,8 @@ async function build() {
       const ox = box.left + 14 + t * (box.w - 28);
       const a = ((-150 + t * 120) * Math.PI) / 180;
       const tx = ox + Math.cos(a) * 26, ty = top + Math.sin(a) * 30;
-      el("path", { d: wave(ox, top, tx, ty, 4, 20, j % 2 ? 1 : -1), "stroke-width": 1.6, class: "ink grow", pathLength: 1 }, gSide);
-      tinyThumb(gSide, { x: tx + Math.cos(a) * 16, y: ty + Math.sin(a) * 14 - 2, ...it });
+      el("path", { d: wave(ox, top, tx, ty, 4, 20, j % 2 ? 1 : -1), "stroke-width": 1.6, class: "ink grow", pathLength: 1, style: `--d:${j * 0.12}s` }, gSide);
+      tinyThumb(gSide, { x: tx + Math.cos(a) * 16, y: ty + Math.sin(a) * 14 - 2, delay: 0.5 + j * 0.12, ...it });
     });
 
     // click: new branches unfurl out of the box, each growing a picture at its tip
@@ -197,10 +198,10 @@ async function build() {
       const ox = cx + Math.cos(a) * box.w * 0.3, oy = top;
       const tx = cx + Math.cos(a) * r * 1.25, ty = top + Math.sin(a) * r;
       const side = j % 2 ? 1 : -1;
-      const delay = 0.55 + j * 0.09;
+      const delay = 0.6 + j * 0.22;
       const ang2 = Math.atan2(ty - oy, tx - ox);
       el("path", { d: wave(ox, oy, tx, ty, 9, 60, side) + curl(tx, ty, 6, ang2, side).replace("M", " L"), "stroke-width": 2.6, class: "ink grow2", pathLength: 1, style: `--d:${delay}s` }, gGrove);
-      grownThumb(gGrove, { x: tx + Math.cos(ang2) * 40, y: ty + Math.sin(ang2) * 34 - 6, delay: delay + 0.45, ...it });
+      grownThumb(gGrove, { x: tx + Math.cos(ang2) * 40, y: ty + Math.sin(ang2) * 34 - 6, delay: delay + 1.1, ...it });
     });
     sections.push(sec);
     let closeTimer;
