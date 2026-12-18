@@ -18,6 +18,8 @@ const el = (tag, attrs = {}, parent) => {
   parent?.appendChild(n);
   return n;
 };
+let PS = 1; // phone scale: labels, lines and previews are drawn bigger on tall screens
+const SLOW = 2.2; // stretch every grow-in delay so the tree grows in slowly
 const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
 /* A wavy line: a run of smooth quadratic curves that sway from side to side. */
@@ -50,13 +52,13 @@ function curl(x, y, r0, rot, dir = 1, turns = 1.4) {
 
 /* a branch stroke that draws itself in: `delay` seconds after load */
 function ink(g, d, w, delay, cls = "") {
-  return el("path", { d, "stroke-width": w, class: `ink draw ${cls}`, pathLength: 1, style: `animation-delay:${delay}s` }, g);
+  return el("path", { d, "stroke-width": w * PS, class: `ink draw ${cls}`, pathLength: 1, style: `animation-delay:${(delay * SLOW).toFixed(2)}s` }, g);
 }
 
 /* tiny preview on hover: a little framed picture, no caption */
-function tinyThumb(g, { x, y, text, href, image }) {
+function tinyThumb(g, { x, y, text, href, image, delay = 0 }) {
   const W = 30, H = 23;
-  const a = el("a", { href, class: "node thumb", "data-href": href }, g);
+  const a = el("a", { href, class: "node thumb tiny", "data-href": href, style: `--d:${delay}s` }, g);
   el("title", {}, a).textContent = text;
   el("rect", { x: x - W / 2 - 2, y: y - H / 2 - 2, width: W + 4, height: H + 4, class: "thumb-bg" }, a);
   if (image) el("image", { href: src(image), x: x - W / 2, y: y - H / 2, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }, a);
@@ -78,15 +80,16 @@ function grownThumb(g, { x, y, text, href, image, delay }) {
 
 /* the clade's catalog label, hanging above the curl at the branch tip */
 function header(g, { x, y, title, cat, desc, href, delay }) {
-  const a = el("a", { href, class: "node main fade", "data-href": href, style: `animation-delay:${delay}s` }, g);
+  const a = el("a", { href, class: "node main fade", "data-href": href, style: `animation-delay:${(delay * SLOW).toFixed(2)}s` }, g);
+  const inner = el("g", { transform: `translate(${x},${y}) scale(${PS}) translate(${-x},${-y})` }, a);
   const w = Math.max(title.length * 13 + 40, (desc || "").length * 6.6 + 30, 170), h = desc ? 66 : 50;
   const top = y - h - 26;
-  el("line", { x1: x, y1: y, x2: x, y2: top + h, class: "string" }, a);
-  el("rect", { x: x - w / 2, y: top, width: w, height: h, class: "head" }, a);
-  el("text", { x, y: top + 17, "text-anchor": "middle", class: "t-cat" }, a).textContent = cat || "";
-  el("text", { x, y: top + 40, "text-anchor": "middle", class: "t-title" }, a).textContent = title;
-  if (desc) el("text", { x, y: top + 57, "text-anchor": "middle", class: "t-desc" }, a).textContent = desc;
-  return { left: x - w / 2, top, w, h };
+  el("line", { x1: x, y1: y, x2: x, y2: top + h, class: "string" }, inner);
+  el("rect", { x: x - w / 2, y: top, width: w, height: h, class: "head" }, inner);
+  el("text", { x, y: top + 17, "text-anchor": "middle", class: "t-cat" }, inner).textContent = cat || "";
+  el("text", { x, y: top + 40, "text-anchor": "middle", class: "t-title" }, inner).textContent = title;
+  if (desc) el("text", { x, y: top + 57, "text-anchor": "middle", class: "t-desc" }, inner).textContent = desc;
+  return { left: x - (w / 2) * PS, top: y - (y - top) * PS, w: w * PS, h: h * PS };
 }
 
 const sections = [];
@@ -109,7 +112,6 @@ new MutationObserver((muts) => {
 
 async function build() {
   const site = await chrome();
-  document.getElementById("intro-title").textContent = site.title;
   document.getElementById("intro-text").textContent = site.intro || "";
   renderAbout(site);
 
@@ -133,7 +135,7 @@ async function build() {
   ink(gTrunk, wave(0, 230, 0, 0, 10, 115, -1), 8, 0.1);
   ink(gTrunk, `M0,228 Q-50,236 -80,224` + curl(-80, 224, 16, Math.PI * 1.1, 1).replace("M", " L"), 5, 0.2);
   ink(gTrunk, `M0,228 Q50,236 80,224` + curl(80, 224, 16, -Math.PI * 0.1, -1).replace("M", " L"), 5, 0.2);
-  el("text", { x: 0, y: 280, "text-anchor": "middle", class: "root-label fade", style: "animation-delay:.4s" }, gTrunk).textContent = `${site.title} · root of everything`;
+  el("text", { x: 0, y: 280, "text-anchor": "middle", class: "root-label fade", style: "animation-delay:1s" }, gTrunk).textContent = `${site.title} · root of everything`;
 
   const gStems = el("g", {}, world);
   const gSec = el("g", {}, world);
@@ -146,20 +148,24 @@ async function build() {
     if (b.family && last && last.family === b.family) last.members.push(b);
     else slots.push({ family: b.family, members: [b] });
   });
+  const portrait = viewport.clientHeight > viewport.clientWidth;
+  PS = portrait ? 1.8 : 1;
   const L = 900;
   slots.forEach((slot, si) => {
     const t = slots.length === 1 ? 0.5 : si / (slots.length - 1);
-    const ang = ((-160 + t * 140) * Math.PI) / 180; // fan from upper-left to upper-right
+    // fan from upper-left to upper-right; narrower on tall (phone) screens so the tree fills them
+    const ang = ((portrait ? -122 + t * 64 : -160 + t * 140) * Math.PI) / 180;
+    const len = portrait ? (si % 2 ? 1500 : 1050) : L; // phones: tips at staggered heights so labels don't collide
     const flip = si % 2 ? 1 : -1;
-    if (slot.members.length === 1) return clade(slot.members[0], 0, 0, ang, L, flip, 0.5);
-    const fx = Math.cos(ang) * L * 0.38, fy = Math.sin(ang) * L * 0.38;
+    if (slot.members.length === 1) return clade(slot.members[0], 0, 0, ang, len, flip, 0.5);
+    const fx = Math.cos(ang) * len * 0.38, fy = Math.sin(ang) * len * 0.38;
     ink(gStems, wave(0, 0, fx, fy, 16, 200, flip), 12, 0.5);
     if (slot.family) {
       const lx = fx + Math.cos(ang + Math.PI / 2) * 44, ly = fy + Math.sin(ang + Math.PI / 2) * 44 + 4;
-      el("text", { x: lx, y: ly, "text-anchor": lx < fx ? "end" : "start", class: "family-label fade", style: "animation-delay:1.2s" }, gStems).textContent = slot.family;
+      el("text", { x: lx, y: ly, "text-anchor": lx < fx ? "end" : "start", class: "family-label fade", style: "animation-delay:2.8s" }, gStems).textContent = slot.family;
     }
     const m = slot.members.length;
-    slot.members.forEach((b, k) => clade(b, fx, fy, ang + (k - (m - 1) / 2) * 0.62, L * 0.72, k % 2 ? 1 : -1, 1.1));
+    slot.members.forEach((b, k) => clade(b, fx, fy, ang + (k - (m - 1) / 2) * (portrait ? 0.3 : 0.62), len * (portrait ? 0.62 + k * 0.38 : 0.72), k % 2 ? 1 : -1, 1.1));
   });
 
   function clade(b, ox, oy, ang, len, flip, delay) {
@@ -175,17 +181,19 @@ async function build() {
     const box = header(sec, { x: ex, y: ey - 6, title: b.title, cat: b.catalog, desc: b.description, href: b.link, delay: delay + 0.8 });
 
     const items = kids[b.key] || [];
-    const cx = box.left + box.w / 2, top = box.top;
+    const cx = box.left + box.w / 2, top = box.top, bw = box.w / PS;
+    // previews are laid out at normal size, then scaled up with the label on phones
+    for (const g of [gSide, gGrove]) g.setAttribute("transform", `translate(${cx},${top}) scale(${PS}) translate(${-cx},${-top})`);
 
     // hover: tiny previews on little curly twigs sprouting from the top of the label box
     const few = items.slice(0, 6);
     few.forEach((it, j) => {
       const t = few.length === 1 ? 0.5 : j / (few.length - 1);
-      const ox = box.left + 14 + t * (box.w - 28);
+      const ox = cx - bw / 2 + 14 + t * (bw - 28);
       const a = ((-150 + t * 120) * Math.PI) / 180;
       const tx = ox + Math.cos(a) * 26, ty = top + Math.sin(a) * 30;
-      el("path", { d: wave(ox, top, tx, ty, 4, 20, j % 2 ? 1 : -1), "stroke-width": 1.6, class: "ink grow", pathLength: 1 }, gSide);
-      tinyThumb(gSide, { x: tx + Math.cos(a) * 16, y: ty + Math.sin(a) * 14 - 2, ...it });
+      el("path", { d: wave(ox, top, tx, ty, 4, 20, j % 2 ? 1 : -1), "stroke-width": 1.6, class: "ink grow", pathLength: 1, style: `--d:${j * 0.12}s` }, gSide);
+      tinyThumb(gSide, { x: tx + Math.cos(a) * 16, y: ty + Math.sin(a) * 14 - 2, delay: 0.5 + j * 0.12, ...it });
     });
 
     // click: new branches unfurl out of the box, each growing a picture at its tip
@@ -194,13 +202,13 @@ async function build() {
       const t = many.length === 1 ? 0.5 : j / (many.length - 1);
       const a = ((-168 + t * 156) * Math.PI) / 180;
       const r = j % 2 ? 210 : 140;
-      const ox = cx + Math.cos(a) * box.w * 0.3, oy = top;
+      const ox = cx + Math.cos(a) * bw * 0.3, oy = top;
       const tx = cx + Math.cos(a) * r * 1.25, ty = top + Math.sin(a) * r;
       const side = j % 2 ? 1 : -1;
-      const delay = 0.55 + j * 0.09;
+      const delay = 0.6 + j * 0.22;
       const ang2 = Math.atan2(ty - oy, tx - ox);
       el("path", { d: wave(ox, oy, tx, ty, 9, 60, side) + curl(tx, ty, 6, ang2, side).replace("M", " L"), "stroke-width": 2.6, class: "ink grow2", pathLength: 1, style: `--d:${delay}s` }, gGrove);
-      grownThumb(gGrove, { x: tx + Math.cos(ang2) * 40, y: ty + Math.sin(ang2) * 34 - 6, delay: delay + 0.45, ...it });
+      grownThumb(gGrove, { x: tx + Math.cos(ang2) * 40, y: ty + Math.sin(ang2) * 34 - 6, delay: delay + 1.1, ...it });
     });
     sections.push(sec);
     let closeTimer;
@@ -214,11 +222,15 @@ async function build() {
 
   // size the svg to its drawing; from here on only the CSS transform of #stage changes
   const bb = world.getBBox(), pad = 40;
+  // the view fits the tree itself, not the hidden previews around it
+  const boxes = [gTrunk, gStems, gSec].map((g) => g.getBBox()).filter((b) => b.width);
+  const mx = Math.min(...boxes.map((b) => b.x)), my = Math.min(...boxes.map((b) => b.y));
+  const fitBox = { x: mx - (bb.x - pad), y: my - (bb.y - pad), w: Math.max(...boxes.map((b) => b.x + b.width)) - mx, h: Math.max(...boxes.map((b) => b.y + b.height)) - my };
   svg.setAttribute("viewBox", `${bb.x - pad} ${bb.y - pad} ${bb.width + pad * 2} ${bb.height + pad * 2}`);
   svg.setAttribute("width", bb.width + pad * 2);
   svg.setAttribute("height", bb.height + pad * 2);
   svg.classList.add("unfurl");
-  setupPanZoom(bb.width + pad * 2, bb.height + pad * 2);
+  setupPanZoom(fitBox);
 }
 
 function renderAbout(site) {
@@ -236,6 +248,7 @@ function renderAbout(site) {
         ${(a.socials || []).map((s) => `<a href="${esc(s.url)}" rel="me noopener" target="_blank">${esc(s.label)}</a>`).join("")}
       </div>
     </div>`;
+  if (matchMedia("(max-width: 700px)").matches) card.classList.add("hidden"); // phones: tucked away behind the About button
   card.querySelector(".close").onclick = () => card.classList.add("hidden");
   document.getElementById("about-toggle").onclick = () => card.classList.toggle("hidden");
 }
@@ -243,7 +256,7 @@ function renderAbout(site) {
 /* ---------- pan / zoom ----------
    The tree is drawn once; moving and zooming only change a CSS transform on
    #stage, batched to one update per frame, so the browser can do it on the GPU. */
-function setupPanZoom(W, H) {
+function setupPanZoom(fit) {
   let view = { x: 0, y: 0, k: 1 }, raf = 0, idle = 0;
   const apply = () => {
     raf ||= requestAnimationFrame(() => {
@@ -257,8 +270,8 @@ function setupPanZoom(W, H) {
   };
   const fitView = () => {
     const w = viewport.clientWidth, h = viewport.clientHeight - 70; // leave room for the buttons
-    const k = Math.min(w / W, h / H) * 0.96;
-    return { k, x: (w - W * k) / 2, y: (h - H * k) / 2 };
+    const k = Math.min(w / fit.w, h / fit.h) * 0.94;
+    return { k, x: (w - fit.w * k) / 2 - fit.x * k, y: (h - fit.h * k) / 2 - fit.y * k };
   };
   const animateTo = (target, ms = 380) =>
     new Promise((res) => {
