@@ -1,55 +1,98 @@
 {
-  "intro": "Research I fell into and couldn't climb out of. Each dossier has a summary, notes, pictures and sources, plus optional timelines, charts, maps and fact sheets.",
   "dossiers": [
     {
       "slug": "flatiron-building",
       "title": "The Flatiron Building",
-      "cover": "",
       "summary": "A sample dossier: how a triangular lot produced one of New York's most photographed buildings.",
       "notes": "Placeholder notes. Write freely here — this box keeps your line breaks.\n\nThe building fills a wedge-shaped block where Broadway crosses Fifth Avenue, which is why it narrows to a point at one end.",
       "gallery": [
-        { "image": "", "caption": "Facade detail" },
-        { "image": "", "caption": "Old postcard" },
-        { "image": "", "caption": "Floor plan sketch" }
+        {
+          "caption": "Facade detail"
+        },
+        {
+          "caption": "Old postcard"
+        },
+        {
+          "caption": "Floor plan sketch"
+        }
       ],
       "sources": [
-        { "title": "Flatiron Building — Wikipedia", "url": "https://en.wikipedia.org/wiki/Flatiron_Building" }
+        {
+          "title": "Flatiron Building — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Flatiron_Building"
+        }
       ],
       "timeline": [
-        { "when": "1901", "what": "Construction begins." },
-        { "when": "1902", "what": "Building completed." },
-        { "when": "1966", "what": "Designated a New York City landmark." },
-        { "when": "1979", "what": "Added to the National Register of Historic Places." }
+        {
+          "when": "1901",
+          "what": "Construction begins."
+        },
+        {
+          "when": "1902",
+          "what": "Building completed."
+        },
+        {
+          "when": "1966",
+          "what": "Designated a New York City landmark."
+        },
+        {
+          "when": "1979",
+          "what": "Added to the National Register of Historic Places."
+        }
       ],
       "chart": {
         "title": "Height of some early NYC towers (m)",
         "bars": [
-          { "label": "Flatiron", "value": 87 },
-          { "label": "Park Row", "value": 119 },
-          { "label": "Singer", "value": 187 },
-          { "label": "Woolworth", "value": 241 }
+          {
+            "label": "Flatiron",
+            "value": 87
+          },
+          {
+            "label": "Park Row",
+            "value": 119
+          },
+          {
+            "label": "Singer",
+            "value": 187
+          },
+          {
+            "label": "Woolworth",
+            "value": 241
+          }
         ]
       },
-      "map": { "lat": 40.7411, "lon": -73.9897, "zoom": 16 },
+      "map": {
+        "lat": 40.7411,
+        "lon": -73.9897,
+        "zoom": 16
+      },
       "facts": [
-        { "key": "Architect", "value": "Daniel Burnham" },
-        { "key": "Style", "value": "Beaux-Arts" },
-        { "key": "Floors", "value": "22" },
-        { "key": "Nickname", "value": "Burnham's Folly (by skeptics)" }
+        {
+          "key": "Architect",
+          "value": "Daniel Burnham"
+        },
+        {
+          "key": "Style",
+          "value": "Beaux-Arts"
+        },
+        {
+          "key": "Floors",
+          "value": "22"
+        },
+        {
+          "key": "Nickname",
+          "value": "Burnham's Folly (by skeptics)"
+        }
       ]
     },
     {
       "slug": "sample-dossier",
       "title": "A Blank Dossier",
-      "cover": "",
       "summary": "A minimal dossier with only the base template: no timeline, chart, map or fact sheet.",
       "notes": "Every optional block is just left empty and it disappears from the page.",
-      "gallery": [],
-      "sources": [],
-      "timeline": [],
-      "chart": { "title": "", "bars": [] },
-      "map": { "lat": null, "lon": null, "zoom": 14 },
-      "facts": []
+      "map": {
+        "zoom": 14
+      }
     }
   ]
 }
