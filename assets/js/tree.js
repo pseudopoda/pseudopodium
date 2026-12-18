@@ -1,6 +1,7 @@
-/* The homepage: a colourful phylogenetic tree. Each section is a clade with a
-   straight, thick branch. Hover (or tap) a clade and its side branches appear,
-   each ending in an arrow pointing at a labelled thumbnail.
+/* The homepage: a black, curly tree of life that unfurls when the page loads.
+   Each section is a wavy clade ending in a curl and a catalog label. Hover a
+   clade to see mini previews sprout off it; click it to zoom in on that branch,
+   then click a preview (or the label again) to open it.
    Drag or two-finger scroll to move; pinch or ctrl/⌘ + scroll to zoom. */
 import { load, chrome, esc, src } from "./common.js";
 
@@ -18,18 +19,42 @@ const el = (tag, attrs = {}, parent) => {
 };
 const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
-/* thick straight branch with an arrowhead at (x2, y2) */
-function arrow(g, x1, y1, x2, y2, color, w) {
-  const a = Math.atan2(y2 - y1, x2 - x1), head = w * 2.2;
-  const bx = x2 - Math.cos(a) * head, by = y2 - Math.sin(a) * head;
-  el("line", { x1, y1, x2: bx, y2: by, stroke: color, "stroke-width": w, "stroke-linecap": "round" }, g);
-  const px = Math.cos(a + Math.PI / 2) * head * 0.75, py = Math.sin(a + Math.PI / 2) * head * 0.75;
-  el("path", { d: `M${x2},${y2} L${bx + px},${by + py} L${bx - px},${by - py} Z`, fill: color }, g);
+/* A wavy line: a run of smooth quadratic curves that sway from side to side. */
+function wave(x1, y1, x2, y2, amp, wavelength = 220, flip = 1) {
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+  const segs = Math.max(1, Math.round(len / wavelength));
+  const nx = -dy / len, ny = dx / len;
+  let d = `M${x1.toFixed(1)},${y1.toFixed(1)}`;
+  for (let i = 1; i <= segs; i++) {
+    const px = x1 + (dx * i) / segs, py = y1 + (dy * i) / segs;
+    if (i === 1) {
+      const mx = x1 + (dx * 0.5) / segs, my = y1 + (dy * 0.5) / segs;
+      d += ` Q${(mx + nx * amp * flip).toFixed(1)},${(my + ny * amp * flip).toFixed(1)} ${px.toFixed(1)},${py.toFixed(1)}`;
+    } else d += ` T${px.toFixed(1)},${py.toFixed(1)}`; // T mirrors the last bend, so it keeps swaying
+  }
+  return d;
 }
 
-/* thumbnail + white label, centred on (x, y) */
+/* A curl: a spiral that leaves (x, y) heading along angle `rot` and winds inward. */
+function curl(x, y, r0, rot, dir = 1, turns = 1.4) {
+  const cx = x + r0 * Math.cos(rot + (dir * Math.PI) / 2), cy = y + r0 * Math.sin(rot + (dir * Math.PI) / 2);
+  const start = rot - (dir * Math.PI) / 2;
+  const pts = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40, r = r0 * (1 - 0.8 * t), a = start + dir * t * turns * Math.PI * 2;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return `M${pts.join(" L")}`;
+}
+
+/* a branch stroke that draws itself in: `delay` seconds after load */
+function ink(g, d, w, delay, cls = "") {
+  return el("path", { d, "stroke-width": w, class: `ink draw ${cls}`, pathLength: 1, style: `animation-delay:${delay}s` }, g);
+}
+
+/* mini preview: a small framed thumbnail with a label */
 function thumb(g, { x, y, text, href, image }) {
-  const W = 120, H = 90, L = 26;
+  const W = 110, H = 82, L = 24;
   const a = el("a", { href, class: "node thumb", "data-href": href }, g);
   el("rect", { x: x - W / 2 - 4, y: y - H / 2 - 4, width: W + 8, height: H + L + 8, class: "thumb-bg" }, a);
   if (image) el("image", { href: src(image), x: x - W / 2, y: y - H / 2, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }, a);
@@ -37,25 +62,32 @@ function thumb(g, { x, y, text, href, image }) {
     el("rect", { x: x - W / 2, y: y - H / 2, width: W, height: H, class: "thumb-ph" }, a);
     el("text", { x, y: y + 4, "text-anchor": "middle", class: "thumb-ph-t" }, a).textContent = "image pending";
   }
-  el("text", { x, y: y + H / 2 + 18, "text-anchor": "middle", class: "thumb-label" }, a).textContent = trunc(text, 18);
+  el("text", { x, y: y + H / 2 + 17, "text-anchor": "middle", class: "thumb-label" }, a).textContent = trunc(text, 17);
 }
 
-/* the clade's name box with a little arrow pointing down at the branch */
-function header(g, { x, y, title, desc, href, color }) {
-  const a = el("a", { href, class: "node main", "data-href": href }, g);
-  const w = Math.max(title.length * 13 + 40, (desc || "").length * 6.6 + 30, 170), h = desc ? 62 : 46;
-  el("rect", { x: x - w / 2, y: y - h - 34, width: w, height: h, fill: color, class: "head" }, a);
-  el("text", { x, y: y - h - 34 + 28, "text-anchor": "middle", class: "t-title" }, a).textContent = title;
-  if (desc) el("text", { x, y: y - h - 34 + 47, "text-anchor": "middle", class: "t-desc" }, a).textContent = desc;
-  el("path", { d: `M${x - 8},${y - 34} L${x + 8},${y - 34} L${x + 8},${y - 22} L${x + 16},${y - 22} L${x},${y - 6} L${x - 16},${y - 22} L${x - 8},${y - 22} Z`, fill: color }, a);
+/* the clade's catalog label, hanging above the curl at the branch tip */
+function header(g, { x, y, title, cat, desc, href, delay }) {
+  const a = el("a", { href, class: "node main fade", "data-href": href, style: `animation-delay:${delay}s` }, g);
+  const w = Math.max(title.length * 13 + 40, (desc || "").length * 6.6 + 30, 170), h = desc ? 66 : 50;
+  const top = y - h - 26;
+  el("line", { x1: x, y1: y, x2: x, y2: top + h, class: "string" }, a);
+  el("rect", { x: x - w / 2, y: top, width: w, height: h, class: "head" }, a);
+  el("text", { x, y: top + 17, "text-anchor": "middle", class: "t-cat" }, a).textContent = cat || "";
+  el("text", { x, y: top + 40, "text-anchor": "middle", class: "t-title" }, a).textContent = title;
+  if (desc) el("text", { x, y: top + 57, "text-anchor": "middle", class: "t-desc" }, a).textContent = desc;
 }
 
 const sections = [];
+let focused = null; // the clade you clicked and zoomed into
 function openSection(sec, on) {
-  for (const s of sections) if (s !== sec) s.classList.remove("open");
-  sec?.classList.toggle("open", on);
-  if (on && sec && sec.parentNode.lastChild !== sec) sec.parentNode.appendChild(sec); // bring to front
+  for (const s of sections) if (s !== sec && s !== focused) s.classList.remove("open");
+  if (!sec) return;
+  sec.classList.toggle("open", on);
 }
+// keep each clade's previews (drawn on a top layer) in step with its open state
+new MutationObserver((muts) => {
+  for (const m of muts) m.target.subs?.classList.toggle("open", m.target.classList.contains("open"));
+}).observe(world, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
 async function build() {
   const site = await chrome();
@@ -75,84 +107,82 @@ async function build() {
       { text: "iNaturalist", href: "works.html#inaturalist", image: "" },
     ],
   };
-
   const branches = site.branches || [];
-  const palette = ["#9fdcb3", "#aab4f2", "#f2b8c6", "#f0d38a", "#b9e3ef", "#d9c2f0"];
-  const trunkColor = "#aab4f2";
 
-  // trunk
+  // ---- trunk: two wavy strokes twisting around each other, with root curls ----
   const gTrunk = el("g", {}, world);
-  el("rect", { x: -28, y: 0, width: 56, height: 160, fill: trunkColor }, gTrunk);
+  ink(gTrunk, wave(0, 230, 0, 0, 10, 115, 1), 14, 0);
+  ink(gTrunk, wave(0, 230, 0, 0, 10, 115, -1), 8, 0.1);
+  ink(gTrunk, `M0,228 Q-50,236 -80,224` + curl(-80, 224, 16, Math.PI * 1.1, 1).replace("M", " L"), 5, 0.2);
+  ink(gTrunk, `M0,228 Q50,236 80,224` + curl(80, 224, 16, -Math.PI * 0.1, -1).replace("M", " L"), 5, 0.2);
+  el("text", { x: 0, y: 280, "text-anchor": "middle", class: "root-label fade", style: "animation-delay:.4s" }, gTrunk).textContent = `${site.title} · root of everything`;
 
+  const gStems = el("g", {}, world);
   const gSec = el("g", {}, world);
-  const gStems = el("g", {}, world); // shared family stems sit under everything else
-  world.insertBefore(gStems, gSec);
+  const gSubsLayer = el("g", {}, world); // previews sit above every branch
 
   // neighbouring branches with the same `family` share one stem and fork near the top
   const slots = [];
-  branches.forEach((b, i) => {
+  branches.forEach((b) => {
     const last = slots[slots.length - 1];
-    if (b.family && last && last.family === b.family) last.members.push({ b, i });
-    else slots.push({ family: b.family, members: [{ b, i }] });
+    if (b.family && last && last.family === b.family) last.members.push(b);
+    else slots.push({ family: b.family, members: [b] });
   });
-  const L = 980;
+  const L = 900;
   slots.forEach((slot, si) => {
     const t = slots.length === 1 ? 0.5 : si / (slots.length - 1);
-    const ang = ((-165 + t * 150) * Math.PI) / 180; // fan from upper-left to upper-right
-    const color0 = slot.members[0].b.color || palette[slot.members[0].i % palette.length];
-    if (slot.members.length === 1) return clade(slot.members[0], 0, 0, ang, L, color0);
-    // family: a shared stem to a fork, then one sister branch per member
+    const ang = ((-160 + t * 140) * Math.PI) / 180; // fan from upper-left to upper-right
+    const flip = si % 2 ? 1 : -1;
+    if (slot.members.length === 1) return clade(slot.members[0], 0, 0, ang, L, flip, 0.5);
     const fx = Math.cos(ang) * L * 0.38, fy = Math.sin(ang) * L * 0.38;
-    el("line", { x1: 0, y1: 0, x2: fx, y2: fy, stroke: color0, "stroke-width": 22, "stroke-linecap": "round" }, gStems);
-    el("circle", { cx: fx, cy: fy, r: 15, fill: color0 }, gStems);
+    ink(gStems, wave(0, 0, fx, fy, 16, 200, flip), 12, 0.5);
     if (slot.family) {
-      const lx = fx + Math.cos(ang + Math.PI / 2) * 40, ly = fy + Math.sin(ang + Math.PI / 2) * 40 + 4;
-      const lbl = el("text", { x: lx, y: ly, "text-anchor": lx < fx ? "end" : "start", class: "family-label" }, gStems);
-      lbl.textContent = slot.family;
+      const lx = fx + Math.cos(ang + Math.PI / 2) * 44, ly = fy + Math.sin(ang + Math.PI / 2) * 44 + 4;
+      el("text", { x: lx, y: ly, "text-anchor": lx < fx ? "end" : "start", class: "family-label fade", style: "animation-delay:1.2s" }, gStems).textContent = slot.family;
     }
-    const m = slot.members.length, spread = 0.62; // radians between sisters
-    slot.members.forEach((mem, k) => {
-      const a2 = ang + (k - (m - 1) / 2) * spread;
-      clade(mem, fx, fy, a2, L * 0.75, mem.b.color || color0);
-    });
+    const m = slot.members.length;
+    slot.members.forEach((b, k) => clade(b, fx, fy, ang + (k - (m - 1) / 2) * 0.62, L * 0.72, k % 2 ? 1 : -1, 1.1));
   });
 
-  function clade({ b }, ox, oy, ang, len, color) {
+  function clade(b, ox, oy, ang, len, flip, delay) {
     const ex = ox + Math.cos(ang) * len, ey = oy + Math.sin(ang) * len;
     const sec = el("g", { class: "section", "data-key": b.key }, gSec);
-    const gSide = el("g", { class: "subs" }, sec);
-    el("line", { x1: ox, y1: oy, x2: ex, y2: ey, stroke: color, "stroke-width": 18, "stroke-linecap": "round", class: "stem" }, sec);
-    header(sec, { x: ex, y: ey, title: b.title, desc: b.description, href: b.link, color });
+    const gSide = el("g", { class: "subs" }, gSubsLayer);
+    sec.subs = gSide;
+    const stem = ink(sec, wave(ox, oy, ex, ey, 22, 210, flip), 9, delay, "stem");
+    // a pair of curls at the tip, like a fern unrolling
+    ink(sec, curl(ex, ey, 14, ang - 0.6, -1), 4, delay + 0.6);
+    ink(sec, curl(ex, ey, 11, ang + 0.6, 1), 3.5, delay + 0.65);
+    header(sec, { x: ex, y: ey - 6, title: b.title, cat: b.catalog, desc: b.description, href: b.link, delay: delay + 0.8 });
 
-    // side branches: alternate sides along the clade, each ending in an arrow → thumbnail
+    // mini previews: curly side shoots, hidden until you hover the clade
     const items = (kids[b.key] || []).slice(0, 6);
-    if (items.length) {
-      items.forEach((it, j) => {
-        const tt = 0.2 + (items.length === 1 ? 0.4 : (j / (items.length - 1)) * 0.58);
-        const sx = ox + (ex - ox) * tt, sy = oy + (ey - oy) * tt;
-        const side = j % 2 ? 1 : -1;
-        const sa = ang + side * (Math.PI / 3.2);
-        const tx = sx + Math.cos(sa) * 140, ty = sy + Math.sin(sa) * 140;
-        arrow(gSide, sx, sy, tx, ty, color, 10);
-        el("circle", { cx: sx, cy: sy, r: 9, fill: color }, gSide);
-        thumb(gSide, { x: tx + Math.cos(sa) * 72, y: ty + Math.sin(sa) * 62, ...it });
-      });
-    }
+    const total = stem.getTotalLength();
+    items.forEach((it, j) => {
+      const tt = 0.22 + (items.length === 1 ? 0.4 : (j / (items.length - 1)) * 0.56);
+      const p = stem.getPointAtLength(total * tt);
+      const side = j % 2 ? 1 : -1;
+      const sa = ang + side * (Math.PI / 3);
+      const tx = p.x + Math.cos(sa) * 120, ty = p.y + Math.sin(sa) * 120;
+      el("path", { d: wave(p.x, p.y, tx, ty, 10, 60, side) + curl(tx, ty, 9, sa, side).replace("M", " L"), "stroke-width": 3.5, class: "ink grow", pathLength: 1 }, gSide);
+      thumb(gSide, { x: tx + Math.cos(sa) * 68, y: ty + Math.sin(sa) * 58, ...it });
+    });
     sections.push(sec);
     let closeTimer;
-    sec.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { clearTimeout(closeTimer); openSection(sec, true); } });
-    sec.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") closeTimer = setTimeout(() => sec.classList.remove("open"), 350); });
-    sec.addEventListener("focusin", () => openSection(sec, true));
-    sec.addEventListener("focusout", (e) => { if (!sec.contains(e.relatedTarget)) sec.classList.remove("open"); });
+    for (const g of [sec, gSide]) {
+      g.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { clearTimeout(closeTimer); openSection(sec, true); } });
+      g.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch" && sec !== focused) closeTimer = setTimeout(() => sec.classList.remove("open"), 350); });
+      g.addEventListener("focusin", () => { clearTimeout(closeTimer); openSection(sec, true); });
+      g.addEventListener("focusout", (e) => { if (!sec.contains(e.relatedTarget) && !gSide.contains(e.relatedTarget) && sec !== focused) sec.classList.remove("open"); });
+    }
   }
-
-  el("text", { x: 0, y: 200, "text-anchor": "middle", class: "root-label" }, gTrunk).textContent = `${site.title} · root of everything`;
 
   // size the svg to its drawing; from here on only the CSS transform of #stage changes
   const bb = world.getBBox(), pad = 40;
   svg.setAttribute("viewBox", `${bb.x - pad} ${bb.y - pad} ${bb.width + pad * 2} ${bb.height + pad * 2}`);
   svg.setAttribute("width", bb.width + pad * 2);
   svg.setAttribute("height", bb.height + pad * 2);
+  svg.classList.add("unfurl");
   setupPanZoom(bb.width + pad * 2, bb.height + pad * 2);
 }
 
@@ -207,7 +237,7 @@ function setupPanZoom(W, H) {
       requestAnimationFrame(step);
     });
   const zoomAt = (px, py, factor) => {
-    const k = Math.max(0.15, Math.min(5, view.k * factor));
+    const k = Math.max(0.15, Math.min(6, view.k * factor));
     view.x = px - ((px - view.x) * k) / view.k;
     view.y = py - ((py - view.y) * k) / view.k;
     view.k = k;
@@ -265,24 +295,43 @@ function setupPanZoom(W, H) {
   viewport.addEventListener("pointerup", up);
   viewport.addEventListener("pointercancel", up);
 
+  // zoom so a client-space rectangle fills the view
+  const zoomToRect = (b, fill = 0.88, ms = 650) => {
+    const r = viewport.getBoundingClientRect();
+    const wx = (b.left - r.left - view.x) / view.k, wy = (b.top - r.top - view.y) / view.k;
+    const ww = b.width / view.k, wh = b.height / view.k;
+    const k = Math.min(5, Math.min(r.width / ww, (r.height - 70) / wh) * fill);
+    return animateTo({ k, x: r.width / 2 - (wx + ww / 2) * k, y: (r.height - 70) / 2 - (wy + wh / 2) * k }, ms);
+  };
+  const unfocus = () => { if (!focused) return; const f = focused; focused = null; f.classList.remove("open"); animateTo(fitView(), 600); };
+
   svg.addEventListener("click", async (e) => {
     const a = e.target.closest(".node");
-    if (!a) { if (moved <= 4) openSection(null, false); return; }
+    if (!a) { if (moved <= 4) { openSection(null, false); unfocus(); } return; }
     e.preventDefault();
     if (e.detail !== 0 && moved > 4) return;
-    // touch screens: first tap on a clade's name shows its branches, second tap goes in
+    // first click on a clade's label zooms the tree in on that branch; the next click opens it
     const sec = a.closest(".section");
-    if (a.classList.contains("main") && sec?.querySelector(".subs a") && !sec.classList.contains("open")) { openSection(sec, true); return; }
+    if (a.classList.contains("main") && sec && sec !== focused && sec.subs.querySelector("a")) {
+      const prev = focused; focused = sec;
+      prev?.classList.remove("open");
+      openSection(sec, true);
+      const r1 = sec.getBoundingClientRect(), r2 = sec.subs.getBoundingClientRect();
+      const left = Math.min(r1.left, r2.left), top = Math.min(r1.top, r2.top);
+      await zoomToRect({ left, top, width: Math.max(r1.right, r2.right) - left, height: Math.max(r1.bottom, r2.bottom) - top });
+      return;
+    }
     const b = a.getBoundingClientRect(), r = viewport.getBoundingClientRect();
     const cx = b.left + b.width / 2 - r.left, cy = b.top + b.height / 2 - r.top;
-    const k = Math.min(5, view.k * 1.8);
-    await animateTo({ k, x: r.width / 2 - ((cx - view.x) / view.k) * k, y: r.height / 2 - ((cy - view.y) / view.k) * k }, 320);
+    const k = Math.min(6, view.k * 1.6);
+    await animateTo({ k, x: r.width / 2 - ((cx - view.x) / view.k) * k, y: r.height / 2 - ((cy - view.y) / view.k) * k }, 300);
     location.href = a.getAttribute("data-href");
   });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") unfocus(); });
 
   document.getElementById("zoom-in").onclick = () => zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.35);
   document.getElementById("zoom-out").onclick = () => zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / 1.35);
-  document.getElementById("zoom-reset").onclick = () => animateTo(fitView());
+  document.getElementById("zoom-reset").onclick = () => { if (focused) unfocus(); else animateTo(fitView()); };
 }
 
 build();

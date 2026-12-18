@@ -53,7 +53,6 @@ content:
           - { name: catalog, label: Catalog number, type: string }
           - { name: description, type: string }
           - { name: link, type: string }
-          - { name: color, label: Branch colour, type: string }
           - name: family
             type: string
             description: Branches next to each other with the same family name share one stem and fork near the top, like Collected Images and Patterns.

@@ -1,7 +1,7 @@
 {
   "title": "pseudopodium",
   "tagline": "a cabinet of curiosities, grown as a tree",
-  "intro": "Hover a branch to peek, click to go in. Drag to move, pinch or ctrl/⌘-scroll to zoom.",
+  "intro": "Hover a branch to peek. Click it to zoom in, click a preview to open it. Drag to move, pinch or ctrl/⌘-scroll to zoom.",
   "about": {
     "name": "blup",
     "blurb": "Collector of bugs, odd buildings, and patterns that remind me of other patterns. I photograph small animals badly and research things too deeply.",
@@ -38,7 +38,6 @@
       "catalog": "Cat. I",
       "description": "animals, plants & fungi I've met",
       "link": "critters.html",
-      "color": "#9fdcb3",
       "family": ""
     },
     {
@@ -47,7 +46,6 @@
       "catalog": "Cat. II",
       "description": "saved from tumblr & tapestries",
       "link": "collected.html",
-      "color": "#aab4f2",
       "family": "saved things"
     },
     {
@@ -56,7 +54,6 @@
       "catalog": "Cat. III",
       "description": "things that remind me of things",
       "link": "patterns.html",
-      "color": "#aab4f2",
       "family": "saved things"
     },
     {
@@ -65,7 +62,6 @@
       "catalog": "Cat. IV",
       "description": "research I fell into",
       "link": "spirals.html",
-      "color": "#f2b8c6",
       "family": ""
     },
     {
@@ -74,7 +70,6 @@
       "catalog": "Cat. V",
       "description": "things I made, & iNaturalist",
       "link": "works.html",
-      "color": "#f0d38a",
       "family": ""
     }
   ]
