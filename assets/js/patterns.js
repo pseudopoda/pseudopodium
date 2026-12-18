@@ -1,6 +1,6 @@
 /* Patterns: a draggable web of pictures tied together by hand-drawn
    "reminds me of" threads. Positions you drag to are remembered in this browser. */
-import { load, chrome, esc, src, pageHead } from "./common.js";
+import { load, esc, src } from "./common.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const W = 150, H = 150; // node frame size
@@ -12,16 +12,14 @@ const el = (tag, attrs = {}, parent) => {
 };
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-async function main() {
-  await chrome();
+export async function mountPatterns(host) {
   const data = await load("patterns");
   const items = data.items || [];
   const byId = new Map(items.map((it) => [it.id, it]));
   const threads = (data.threads || []).filter((t) => byId.has(t.from) && byId.has(t.to));
-  const app = document.getElementById("app");
-  app.innerHTML = `
-    ${pageHead({ title: "Patterns", intro: data.intro, drawer: `<button class="primary" id="wander">✶ Wander</button>` })}
-    <div class="toolbar"><button id="shuffle">Untangle</button><span class="label">drag pictures · drag background to pan · scroll to zoom</span></div>
+  host.innerHTML = `
+    ${data.intro ? `<p class="intro muted">${esc(data.intro)}</p>` : ""}
+    <div class="toolbar"><button class="primary" id="wander">✶ Wander</button><button id="shuffle">Untangle</button><span class="label">drag pictures · drag background to pan · pinch or ctrl/⌘-scroll to zoom</span></div>
     <div id="web-wrap">
       <svg id="web" aria-label="A web of connected pattern pictures"><g id="pw"><g id="threads"></g><g id="notes"></g><g id="nodes"></g></g></svg>
       <div class="web-caption" id="cap" aria-live="polite"></div>
@@ -123,7 +121,8 @@ async function main() {
 
   // ---- view: pan / zoom ----
   let view = { x: 0, y: 0, k: 1 };
-  const applyView = () => pw.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
+  let raf = 0; // batch updates to one per frame so trackpads stay smooth
+  const applyView = () => { raf ||= requestAnimationFrame(() => { raf = 0; pw.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`); }); };
   const fit = () => {
     const b = pw.getBBox(), w = svg.clientWidth, h = svg.clientHeight;
     const k = Math.min(1.2, Math.min(w / (b.width + 80), h / (b.height + 80)));
@@ -147,7 +146,8 @@ async function main() {
   svg.addEventListener("wheel", (e) => {
     e.preventDefault();
     const r = svg.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
-    const k = Math.max(0.25, Math.min(4, view.k * Math.exp(-e.deltaY * 0.0015)));
+    if (!e.ctrlKey && !e.metaKey) { view.x -= e.deltaX; view.y -= e.deltaY; applyView(); return; }
+    const k = Math.max(0.25, Math.min(4, view.k * Math.exp(-e.deltaY * 0.01)));
     view.x = px - ((px - view.x) * k) / view.k; view.y = py - ((py - view.y) * k) / view.k; view.k = k;
     applyView();
   }, { passive: false });
@@ -208,5 +208,3 @@ async function main() {
   if (byId.has(target)) { current = target; light([target]); show(byId.get(target)); centerOn(target, 10); }
   window.addEventListener("resize", fit);
 }
-
-main();

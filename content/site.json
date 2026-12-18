@@ -1,16 +1,25 @@
 {
   "title": "pseudopodium",
   "tagline": "a cabinet of curiosities, grown as a tree",
-  "intro": "Everything here hangs off one tree of life. Drag to wander, scroll or pinch to zoom, and click a label to follow a branch.",
+  "intro": "Hover a label to peek. Click it to zoom in and watch it grow. Drag to move, pinch or ctrl/⌘-scroll to zoom.",
   "about": {
     "name": "blup",
     "blurb": "Collector of bugs, odd buildings, and patterns that remind me of other patterns. I photograph small animals badly and research things too deeply.",
     "avatar": "",
     "email": "hello@example.com",
     "socials": [
-      { "label": "iNaturalist", "url": "https://www.inaturalist.org/" },
-      { "label": "Tumblr", "url": "https://www.tumblr.com/" },
-      { "label": "GitHub", "url": "https://github.com/pseudopoda" }
+      {
+        "label": "iNaturalist",
+        "url": "https://www.inaturalist.org/"
+      },
+      {
+        "label": "Tumblr",
+        "url": "https://www.tumblr.com/"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/pseudopoda"
+      }
     ]
   },
   "inaturalist_username": "",
@@ -23,11 +32,45 @@
     "accent_3": "#c79a3b"
   },
   "branches": [
-    { "key": "animals", "title": "Animals", "catalog": "Cat. I", "description": "photographed specimens, plants & fungi too", "link": "animals.html" },
-    { "key": "patterns", "title": "Patterns", "catalog": "Cat. II", "description": "a web of things that remind me of things", "link": "patterns.html" },
-    { "key": "collected", "title": "Collected Images", "catalog": "Cat. III", "description": "saved from tumblr & tapestries", "link": "collected.html" },
-    { "key": "rabbit-holes", "title": "Rabbit Holes", "catalog": "Cat. IV", "description": "research dossiers", "link": "rabbit-holes.html" },
-    { "key": "works", "title": "My Works", "catalog": "Cat. V", "description": "things I made", "link": "works.html" },
-    { "key": "about", "title": "About", "catalog": "Cat. 0", "description": "who keeps this cabinet", "link": "about.html" }
+    {
+      "key": "critters",
+      "title": "Critters",
+      "catalog": "Cat. I",
+      "description": "animals, plants & fungi I've met",
+      "link": "critters.html",
+      "family": ""
+    },
+    {
+      "key": "collected",
+      "title": "Collected Images",
+      "catalog": "Cat. II",
+      "description": "saved from tumblr & tapestries",
+      "link": "collected.html",
+      "family": "saved things"
+    },
+    {
+      "key": "patterns",
+      "title": "Patterns",
+      "catalog": "Cat. III",
+      "description": "things that remind me of things",
+      "link": "patterns.html",
+      "family": "saved things"
+    },
+    {
+      "key": "spirals",
+      "title": "Spirals",
+      "catalog": "Cat. IV",
+      "description": "research I fell into",
+      "link": "spirals.html",
+      "family": ""
+    },
+    {
+      "key": "works",
+      "title": "My Works",
+      "catalog": "Cat. V",
+      "description": "things I made, & iNaturalist",
+      "link": "works.html",
+      "family": ""
+    }
   ]
 }

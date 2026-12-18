@@ -14,17 +14,19 @@
 <main>
   <div class="tree-title">
     <h1 id="intro-title">&nbsp;</h1>
-    <p id="intro-text"></p>
   </div>
   <aside id="about-card" class="about-card card pinned" aria-label="About"></aside>
-  <svg id="tree" role="img" aria-label="An interactive tree of life. Each branch leads to a section of the site.">
-    <g id="world"></g>
-  </svg>
+  <div id="viewport">
+    <div id="stage">
+      <svg id="tree" role="img" aria-label="An interactive tree of life. Each branch leads to a section of the site."><g id="world"></g></svg>
+    </div>
+  </div>
   <div class="tree-hud">
     <button id="zoom-in" aria-label="Zoom in">＋</button>
     <button id="zoom-out" aria-label="Zoom out">−</button>
     <button id="zoom-reset">Whole tree</button>
     <button id="about-toggle">About</button>
+    <p id="intro-text" class="hint"></p>
   </div>
 </main>
 <script type="module" src="assets/js/tree.js"></script>
