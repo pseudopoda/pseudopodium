@@ -1,28 +1,25 @@
 {
   "title": "pseudopodium",
   "tagline": "a cabinet of curiosities, grown as a tree",
-  "intro": "Hover a label to peek. Click it to zoom in and watch it grow. Drag to move, pinch or ctrl/⌘-scroll to zoom.",
   "about": {
     "name": "blup",
-    "blurb": "Collector of bugs, odd buildings, and patterns that remind me of other patterns. I photograph small animals badly and research things too deeply.",
-    "avatar": "",
+    "blurb": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
     "email": "hello@example.com",
     "socials": [
       {
         "label": "iNaturalist",
-        "url": "https://www.inaturalist.org/"
+        "url": "https://www.inaturalist.org/people/pseudopodium"
       },
       {
         "label": "Tumblr",
         "url": "https://www.tumblr.com/"
       },
       {
-        "label": "GitHub",
-        "url": "https://github.com/pseudopoda"
+        "label": "Instagram"
       }
     ]
   },
-  "inaturalist_username": "",
+  "inaturalist_username": "pseudopodium",
   "theme": {
     "paper": "#f3ecdc",
     "card": "#fbf7ee",
@@ -36,15 +33,12 @@
       "key": "critters",
       "title": "Critters",
       "catalog": "Cat. I",
-      "description": "animals, plants & fungi I've met",
-      "link": "critters.html",
-      "family": ""
+      "link": "critters.html"
     },
     {
       "key": "collected",
       "title": "Collected Images",
       "catalog": "Cat. II",
-      "description": "saved from tumblr & tapestries",
       "link": "collected.html",
       "family": "saved things"
     },
@@ -52,7 +46,6 @@
       "key": "patterns",
       "title": "Patterns",
       "catalog": "Cat. III",
-      "description": "things that remind me of things",
       "link": "patterns.html",
       "family": "saved things"
     },
@@ -60,17 +53,14 @@
       "key": "spirals",
       "title": "Spirals",
       "catalog": "Cat. IV",
-      "description": "research I fell into",
-      "link": "spirals.html",
-      "family": ""
+      "link": "spirals.html"
     },
     {
       "key": "works",
       "title": "My Works",
       "catalog": "Cat. V",
       "description": "things I made, & iNaturalist",
-      "link": "works.html",
-      "family": ""
+      "link": "works.html"
     }
   ]
 }
