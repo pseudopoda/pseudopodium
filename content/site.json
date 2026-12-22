@@ -12,7 +12,7 @@
       },
       {
         "label": "Tumblr",
-        "url": "https://www.tumblr.com/"
+        "url": "https://birdeat3r.tumblr.com/"
       },
       {
         "label": "Instagram"
@@ -21,12 +21,12 @@
   },
   "inaturalist_username": "pseudopodium",
   "theme": {
-    "paper": "#f3ecdc",
-    "card": "#fbf7ee",
-    "ink": "#2b2620",
-    "accent": "#a4462f",
-    "accent_2": "#3f6b5a",
-    "accent_3": "#c79a3b"
+    "paper": "#fcfcfa",
+    "card": "#fcfcfa",
+    "ink": "#141412",
+    "accent": "#23447a",
+    "accent_2": "#23447a",
+    "accent_3": "#8a8a80"
   },
   "branches": [
     {

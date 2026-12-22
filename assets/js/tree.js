@@ -120,7 +120,7 @@ async function build() {
   const kids = {
     critters: (animals.specimens || []).map((s, i) => ({ text: s.common_name || s.name, href: `critters.html#sp-${i}`, image: s.image })),
     collected: (collected.images || []).map((c) => ({ text: c.title || c.source || "image", href: "collected.html", image: c.image })),
-    patterns: (patterns.items || []).map((p) => ({ text: p.title, href: `patterns.html#${encodeURIComponent(p.id)}`, image: p.image })),
+    patterns: (patterns.items || []).map((p) => ({ text: p.title, href: `patterns.html#${encodeURIComponent(p.id)}`, image: p.image || p.remote_image })),
     spirals: (spirals.dossiers || []).map((d) => ({ text: d.title, href: `dossier.html?d=${encodeURIComponent(d.slug)}`, image: d.cover })),
     works: [
       ...(works.projects || []).map((p) => ({ text: p.title, href: p.link || "works.html", image: p.image })),

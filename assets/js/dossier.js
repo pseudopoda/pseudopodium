@@ -49,7 +49,7 @@ function map(m) {
     ${d.timeline?.length ? `<section><h2>Timeline</h2><ol class="timeline">${d.timeline.map((t) => `<li><div class="when">${esc(t.when)}</div>${esc(t.what)}</li>`).join("")}</ol></section>` : ""}
     ${chart(d.chart || {})}
     ${map(d.map)}
-    ${d.gallery?.length ? `<section><h2>Gallery</h2><div class="gallery">${d.gallery.map((g) => `<figure>${g.image ? `<a href="${esc(src(g.image))}" target="_blank">${picture(g.image, g.caption)}</a>` : picture("", g.caption)}<figcaption>${esc(g.caption || "")}</figcaption></figure>`).join("")}</div></section>` : ""}
+    ${d.gallery?.length ? `<section><h2>Gallery</h2><div class="gallery">${d.gallery.map((g) => `<figure>${g.image ? `<a href="${esc(src(g.image))}" target="_blank" rel="noopener">${picture(g.image, g.caption)}</a>` : picture("", g.caption)}<figcaption>${esc(g.caption || "")}</figcaption></figure>`).join("")}</div></section>` : ""}
     ${d.sources?.length ? `<section><h2>Sources</h2><ol class="sources">${d.sources.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>` : esc(s.title)}</li>`).join("")}</ol></section>` : ""}
   </article>`;
 })();
