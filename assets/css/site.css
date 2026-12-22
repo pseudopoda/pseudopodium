@@ -6,20 +6,20 @@
    ========================================================== */
 
 :root {
-  --paper: #f3ecdc;
-  --paper-2: #ebe2cc;
-  --card: #fbf7ee;
-  --ink: #2b2620;
-  --ink-soft: #6b6152;
-  --rule: #c9bc9f;
-  --accent: #a4462f;     /* sealing-wax red */
-  --accent-2: #3f6b5a;   /* herbarium green */
-  --accent-3: #c79a3b;   /* old brass */
-  --font-display: "Fraunces", "Georgia", serif;
-  --font-body: "Newsreader", "Georgia", serif;
-  --font-label: "IBM Plex Mono", "Courier New", monospace;
-  --radius: 3px;
-  --shadow: 0 1px 0 rgba(0,0,0,.04), 0 6px 18px -10px rgba(60,40,10,.35);
+  --paper: #fcfcfa;
+  --paper-2: #efefea;
+  --card: #fcfcfa;
+  --ink: #141412;
+  --ink-soft: #5c5c55;
+  --rule: #d6d6cd;
+  --accent: #23447a;     /* blue-black writing ink */
+  --accent-2: #23447a;
+  --accent-3: #8a8a80;
+  --font-display: "EB Garamond", "Georgia", serif;
+  --font-body: "EB Garamond", "Georgia", serif;
+  --font-label: "EB Garamond", "Georgia", serif;
+  --radius: 0;
+  --shadow: none;
 }
 
 * { box-sizing: border-box; }
@@ -28,30 +28,23 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.55;
-  /* faint paper grain */
-  background-image:
-    radial-gradient(rgba(120,90,40,.06) 1px, transparent 1px),
-    radial-gradient(rgba(120,90,40,.04) 1px, transparent 1px);
-  background-size: 23px 23px, 37px 37px;
-  background-position: 0 0, 11px 17px;
 }
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--ink); }
 img { max-width: 100%; display: block; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.15; margin: 0 0 .4em; }
-h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.01em; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
 h2 { font-size: 1.6rem; }
 h3 { font-size: 1.2rem; }
 p { margin: 0 0 1em; }
 
 .label, .catno, .tag, nav a, button, .btn, input, select {
   font-family: var(--font-label);
-  font-size: .78rem;
-  letter-spacing: .04em;
+  font-size: 0.94rem;
 }
-.label { text-transform: uppercase; color: var(--ink-soft); }
+.label { color: var(--ink-soft); }
 .catno { color: var(--accent); }
 .muted { color: var(--ink-soft); }
 
@@ -64,9 +57,9 @@ p { margin: 0 0 1em; }
   position: sticky; top: 0; z-index: 20;
 }
 .site-header .brand { font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); text-decoration: none; font-style: italic; }
-.site-header .brand small { font-family: var(--font-label); font-style: normal; font-size: .65rem; color: var(--ink-soft); margin-left: .5rem; letter-spacing: .1em; text-transform: uppercase; }
+.site-header .brand small { font-family: var(--font-label); font-style: normal; font-size: 0.85rem; color: var(--ink-soft); margin-left: .5rem; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: .2rem .9rem; }
-.site-header nav a { color: var(--ink-soft); text-decoration: none; text-transform: uppercase; padding: .15rem 0; border-bottom: 1px solid transparent; }
+.site-header nav a { color: var(--ink-soft); text-decoration: none; padding: .15rem 0; border-bottom: 1px solid transparent; }
 .site-header nav a:hover, .site-header nav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
 
 main { padding: clamp(1rem, 4vw, 2.5rem); max-width: 1200px; margin: 0 auto; }
@@ -74,18 +67,16 @@ main { padding: clamp(1rem, 4vw, 2.5rem); max-width: 1200px; margin: 0 auto; }
 .page-head .intro { max-width: 60ch; color: var(--ink-soft); margin: 0; }
 .page-head .drawer { text-align: right; }
 
-.site-footer { text-align: center; padding: 2rem 1rem 3rem; color: var(--ink-soft); font-family: var(--font-label); font-size: .72rem; letter-spacing: .06em; }
+.site-footer { text-align: center; padding: 2rem 1rem 3rem; color: var(--ink-soft); font-family: var(--font-label); font-size: 0.86rem; }
 
 /* ---------- buttons, inputs ---------- */
 button, .btn {
-  background: var(--card); color: var(--ink); border: 1px solid var(--ink); border-radius: var(--radius);
-  padding: .45rem .8rem; cursor: pointer; text-transform: uppercase; text-decoration: none; display: inline-flex; gap: .4rem; align-items: center;
-  box-shadow: 2px 2px 0 var(--ink);
-  transition: transform .08s, box-shadow .08s;
+  background: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 2px;
+  padding: .25rem .8rem; cursor: pointer; text-decoration: none; display: inline-flex; gap: .4rem; align-items: center;
 }
-button:hover, .btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); color: var(--ink); }
-button:active, .btn:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
-button.primary, .btn.primary { background: var(--accent); color: var(--card); border-color: var(--ink); }
+button:hover, .btn:hover { border-color: var(--ink); color: var(--ink); }
+button.primary, .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input[type="search"], select { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: .45rem .6rem; color: var(--ink); }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1.2rem; }
@@ -101,11 +92,11 @@ input[type="search"], select { background: var(--card); border: 1px solid var(--
 /* specimen label: the little typed tag under a photo */
 .specimen-label {
   border-top: 1px dashed var(--rule); margin-top: .6rem; padding-top: .5rem;
-  font-family: var(--font-label); font-size: .7rem; color: var(--ink-soft); line-height: 1.5;
+  font-family: var(--font-label); font-size: 0.85rem; color: var(--ink-soft); line-height: 1.5;
 }
 .specimen-label b { color: var(--ink); font-weight: 500; }
 
-.tag { display: inline-block; border: 1px solid currentColor; border-radius: 999px; padding: .05rem .5rem; font-size: .66rem; text-transform: uppercase; }
+.tag { display: inline-block; border: 1px solid currentColor; border-radius: 999px; padding: .05rem .5rem; font-size: 0.85rem; }
 .tag.unid { color: var(--accent-3); }
 .tag.kingdom { color: var(--accent-2); }
 
@@ -116,7 +107,7 @@ input[type="search"], select { background: var(--card); border: 1px solid var(--
   background:
     repeating-linear-gradient(-45deg, transparent 0 9px, rgba(120,90,40,.09) 9px 10px),
     var(--paper-2);
-  color: var(--ink-soft); font-family: var(--font-label); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--ink-soft); font-family: var(--font-label); font-size: 0.85rem;
   border-bottom: 1px solid var(--rule);
 }
 .ph span { background: var(--card); padding: .3rem .6rem; border: 1px solid var(--rule); }
@@ -141,14 +132,14 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 #tree .main:hover .head, #tree .section.open .head { fill: #fff; stroke: var(--accent); stroke-width: 2.5; }
 #tree .string { stroke: var(--ink); stroke-width: 1.5; }
 #tree .t-title { font-family: var(--font-display); font-size: 24px; font-style: italic; fill: var(--ink); }
-#tree .t-cat { font-family: var(--font-label); font-size: 10px; letter-spacing: .1em; fill: var(--accent); text-transform: uppercase; }
+#tree .t-cat { font-family: var(--font-label); font-size: 10px; fill: var(--accent); }
 #tree .t-desc { font-family: var(--font-label); font-size: 10.5px; fill: var(--ink-soft); }
 #tree .thumb-bg { fill: var(--card); stroke: var(--ink); stroke-width: 1; }
 #tree .thumb:hover .thumb-bg { stroke: var(--accent); stroke-width: 2; }
 #tree .thumb-ph { fill: var(--paper-2); }
-#tree .thumb-ph-t { font-family: var(--font-label); font-size: 7px; fill: var(--ink-soft); text-transform: uppercase; letter-spacing: .08em; }
+#tree .thumb-ph-t { font-family: var(--font-label); font-size: 7px; fill: var(--ink-soft); }
 #tree .thumb-label { font-family: var(--font-display); font-size: 9.5px; font-style: italic; fill: var(--ink); }
-#tree .family-label, #tree .root-label { font-family: var(--font-label); font-size: 13px; fill: var(--ink-soft); letter-spacing: .12em; text-transform: uppercase; }
+#tree .family-label, #tree .root-label { font-family: var(--font-label); font-size: 13px; fill: var(--ink-soft); }
 
 /* mini previews stay hidden until you hover (or click) a clade, then sprout out */
 #tree .subs { opacity: 0; pointer-events: none; transition: opacity .6s ease; }
@@ -181,7 +172,7 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 }
 
 .tree-hud { position: absolute; left: clamp(1rem,3vw,2rem); bottom: clamp(1rem,3vw,2rem); display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; z-index: 5; }
-.tree-hud .hint { margin: 0 0 0 .6rem; max-width: 46ch; font-size: .85rem; color: var(--ink-soft); background: color-mix(in srgb, var(--paper) 85%, transparent); }
+.tree-hud .hint { margin: 0 0 0 .6rem; max-width: 46ch; font-size: 1.02rem; color: var(--ink-soft); background: color-mix(in srgb, var(--paper) 85%, transparent); }
 
 /* About card (floats on the homepage, also used on about.html) */
 .about-card {
@@ -191,10 +182,10 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 .about-card .body { padding: 1rem 1.1rem; }
 .about-card .avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid var(--ink); float: right; margin: 0 0 .5rem .6rem; background: var(--paper-2); }
 .about-card h2 { font-size: 1.35rem; margin-bottom: .2rem; }
-.about-card p { font-size: .92rem; margin-bottom: .6rem; }
+.about-card p { font-size: 1.10rem; margin-bottom: .6rem; }
 .about-card .links { display: flex; flex-wrap: wrap; gap: .35rem .8rem; clear: both; }
-.about-card .links a { font-family: var(--font-label); font-size: .72rem; text-transform: uppercase; }
-.about-card .close { position: absolute; top: .3rem; right: .4rem; border: 0; box-shadow: none; background: none; padding: .2rem .35rem; font-size: .9rem; }
+.about-card .links a { font-family: var(--font-label); font-size: 0.86rem; }
+.about-card .close { position: absolute; top: .3rem; right: .4rem; border: 0; box-shadow: none; background: none; padding: .2rem .35rem; font-size: 1.08rem; }
 .about-card.hidden { display: none; }
 @media (max-width: 700px) {
   .about-card { top: auto; bottom: 4.2rem; left: .75rem; right: .75rem; width: auto; transform: none; max-height: 55vh; overflow: auto; }
@@ -213,8 +204,8 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 .stat { text-align: right; }
 .stat .n { font-family: var(--font-display); font-size: 2.2rem; line-height: 1; color: var(--accent); }
 .stat .label { display: block; }
-.funfact { font-size: .9rem; background: var(--paper); border-left: 3px solid var(--accent-3); padding: .4rem .6rem; margin-top: .6rem; }
-.taxo { font-family: var(--font-label); font-size: .68rem; color: var(--ink-soft); line-height: 1.6; }
+.funfact { font-size: 1.08rem; background: var(--paper); border-left: 3px solid var(--accent-3); padding: .4rem .6rem; margin-top: .6rem; }
+.taxo { font-family: var(--font-label); font-size: 0.85rem; color: var(--ink-soft); line-height: 1.6; }
 .taxo a { color: var(--ink-soft); }
 .taxo a:hover { color: var(--accent); }
 
@@ -222,14 +213,14 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 .taxo-tree ul { list-style: none; margin: 0; padding-left: 1.1rem; border-left: 1px dotted var(--rule); }
 .taxo-tree > ul { border-left: 0; padding-left: 0; }
 .taxo-tree li { margin: .15rem 0; }
-.taxo-tree details > summary { cursor: pointer; list-style: none; font-family: var(--font-label); font-size: .8rem; }
+.taxo-tree details > summary { cursor: pointer; list-style: none; font-family: var(--font-label); font-size: 0.96rem; }
 .taxo-tree details > summary::-webkit-details-marker { display: none; }
 .taxo-tree details > summary::before { content: "+"; display: inline-block; width: 1em; color: var(--accent); }
 .taxo-tree details[open] > summary::before { content: "−"; }
-.taxo-tree .rank { color: var(--ink-soft); text-transform: uppercase; font-size: .62rem; margin-right: .4rem; letter-spacing: .08em; }
-.taxo-tree .count { color: var(--ink-soft); font-size: .7rem; }
-.taxo-tree .sp { font-family: var(--font-body); font-style: italic; font-size: .95rem; }
-.taxo-tree .sp a.jump { font-family: var(--font-label); font-style: normal; font-size: .65rem; margin-left: .4rem; }
+.taxo-tree .rank { color: var(--ink-soft); font-size: 0.85rem; margin-right: .4rem; }
+.taxo-tree .count { color: var(--ink-soft); font-size: 0.85rem; }
+.taxo-tree .sp { font-family: var(--font-body); font-style: italic; font-size: 1.14rem; }
+.taxo-tree .sp a.jump { font-family: var(--font-label); font-style: normal; font-size: 0.85rem; margin-left: .4rem; }
 
 .inat { margin-top: 2.5rem; }
 .inat iframe, .inat .inat-widget { max-width: 100%; }
@@ -257,31 +248,31 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 .mood figure:nth-child(3n) { transform: rotate(-.6deg); }
 .mood figure:nth-child(4n+1) { transform: rotate(.5deg); }
 .mood figure .ph { aspect-ratio: var(--ar, 3/4); border: 0; }
-.mood figcaption { font-family: var(--font-label); font-size: .68rem; color: var(--ink-soft); padding-top: .4rem; display: flex; justify-content: space-between; gap: .5rem; }
+.mood figcaption { font-family: var(--font-label); font-size: 0.85rem; color: var(--ink-soft); padding-top: .4rem; display: flex; justify-content: space-between; gap: .5rem; }
 
 /* ---------- rabbit holes / dossiers ---------- */
 .dossier-list .card { display: grid; grid-template-columns: 180px 1fr; }
 .dossier-list .card .ph, .dossier-list .card .photo { aspect-ratio: auto; height: 100%; border-bottom: 0; border-right: 1px solid var(--rule); }
 .dossier-list .card h2 a { color: var(--ink); text-decoration: none; }
 .dossier-list .card h2 a:hover { color: var(--accent); }
-.folder-tab { position: absolute; top: -14px; left: 1.2rem; background: var(--accent-3); color: var(--card); font-family: var(--font-label); font-size: .62rem; text-transform: uppercase; letter-spacing: .1em; padding: .15rem .6rem; border-radius: 4px 4px 0 0; }
+.folder-tab { position: absolute; top: -14px; left: 1.2rem; background: var(--accent-3); color: var(--card); font-family: var(--font-label); font-size: 0.85rem; padding: .15rem .6rem; border-radius: 4px 4px 0 0; }
 @media (max-width: 640px) { .dossier-list .card { grid-template-columns: 1fr; } .dossier-list .card .ph, .dossier-list .card .photo { border-right: 0; aspect-ratio: 16/9; } }
 
 .dossier { max-width: 880px; margin: 0 auto; }
 .dossier .cover { margin: 0 0 1.5rem; border: 1px solid var(--rule); box-shadow: var(--shadow); }
 .dossier .cover .ph, .dossier .cover .photo { aspect-ratio: 21/9; }
 .dossier section { margin: 2.2rem 0; }
-.dossier section > h2 { font-size: 1.1rem; font-family: var(--font-label); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); border-bottom: 1px solid var(--rule); padding-bottom: .3rem; }
+.dossier section > h2 { font-size: 1.1rem; font-family: var(--font-label); color: var(--ink-soft); border-bottom: 1px solid var(--rule); padding-bottom: .3rem; }
 .dossier .summary { font-size: 1.2rem; font-family: var(--font-display); font-weight: 300; }
 .dossier .notes { white-space: pre-wrap; }
-.factsheet { width: 100%; border-collapse: collapse; font-size: .95rem; }
-.factsheet th { text-align: left; font-family: var(--font-label); font-weight: 400; font-size: .72rem; text-transform: uppercase; color: var(--ink-soft); width: 35%; padding: .45rem .5rem .45rem 0; vertical-align: top; }
+.factsheet { width: 100%; border-collapse: collapse; font-size: 1.14rem; }
+.factsheet th { text-align: left; font-family: var(--font-label); font-weight: 400; font-size: 0.86rem; color: var(--ink-soft); width: 35%; padding: .45rem .5rem .45rem 0; vertical-align: top; }
 .factsheet td { padding: .45rem 0; border-bottom: 1px dotted var(--rule); }
 .factsheet tr:first-child td { border-top: 1px dotted var(--rule); }
 .timeline { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--ink); }
 .timeline li { position: relative; padding: 0 0 1rem 1.3rem; }
 .timeline li::before { content: ""; position: absolute; left: -7px; top: .45rem; width: 12px; height: 12px; background: var(--paper); border: 2px solid var(--accent); border-radius: 50%; }
-.timeline .when { font-family: var(--font-label); font-size: .78rem; color: var(--accent); }
+.timeline .when { font-family: var(--font-label); font-size: 0.94rem; color: var(--accent); }
 .chart svg { width: 100%; height: auto; }
 .chart text { font-family: var(--font-label); font-size: 11px; fill: var(--ink-soft); }
 .chart .bar { fill: var(--accent-2); }
@@ -291,11 +282,11 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 .mapbox iframe { width: 100%; height: 360px; border: 1px solid var(--rule); }
 .gallery { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 .gallery figure { margin: 0; }
-.gallery figcaption { font-family: var(--font-label); font-size: .68rem; color: var(--ink-soft); padding-top: .3rem; }
-.sources { font-size: .9rem; padding-left: 1.2rem; }
+.gallery figcaption { font-family: var(--font-label); font-size: 0.85rem; color: var(--ink-soft); padding-top: .3rem; }
+.sources { font-size: 1.08rem; padding-left: 1.2rem; }
 
 /* ---------- works ---------- */
-.works .card .year { position: absolute; top: .6rem; right: .7rem; background: var(--card); padding: .1rem .4rem; border: 1px solid var(--ink); font-family: var(--font-label); font-size: .68rem; z-index: 1; }
+.works .card .year { position: absolute; top: .6rem; right: .7rem; background: var(--card); padding: .1rem .4rem; border: 1px solid var(--ink); font-family: var(--font-label); font-size: 0.85rem; z-index: 1; }
 .works .card .tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
 
 /* ---------- admin landing ---------- */
@@ -305,3 +296,44 @@ body.home main { max-width: none; width: 100%; padding: 0; flex: 1; position: re
 .empty { color: var(--ink-soft); font-style: italic; padding: 2rem 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
+
+/* Patterns: threads stay hidden until a picture is chosen */
+#web .thread, #web .thread-hit, #web .thread-note { opacity: 0; pointer-events: none; transition: opacity .6s ease; }
+#web .thread.shown { opacity: .35; }
+#web .thread.lit.shown { opacity: 1; }
+#web .thread-note.shown { opacity: 1; }
+#web .thread-hit.shown { opacity: 1; pointer-events: stroke; }
+
+
+/* ---------- plate layout: pictures and text sit on the page, not in boxes ---------- */
+.pinned::before { content: none; }
+.grid { gap: 2.5rem 2rem; }
+.grid > .card { border: 0; background: none; }
+.grid > .card .body { padding: .6rem 0 0; }
+.grid .ph, .grid .photo { border: 0; }
+.ph { background: var(--paper-2); border: 0; font-style: italic; }
+.ph span { background: none; border: 0; }
+.specimen-label { border-top: 0; margin-top: .3rem; padding-top: 0; }
+.page-head { border-bottom: 1px solid var(--ink); }
+.tag { border: 0; padding: 0; font-style: italic; }
+.works .card .tags { gap: .8rem; }
+.works .card .year { position: static; display: block; border: 0; padding: .6rem 0 0; background: none; color: var(--ink-soft); }
+.funfact { background: none; border: 0; padding: 0; }
+.stat { display: flex; gap: .35rem; align-items: baseline; }
+.stat .n { font-size: 1.2rem; color: var(--ink); }
+.mood figure, .mood figure:nth-child(n) { transform: none; border: 0; padding: 0; background: none; }
+.about-card { transform: none; border: 0; border-left: 1px solid var(--ink); background: var(--paper); }
+.web-caption { box-shadow: none; }
+.folder-tab { position: static; display: none; }
+.site-header { border-bottom: 0; }
+.site-header .brand small { display: none; }
+#tree .head { stroke: none; fill: var(--paper); }
+#tree .main:hover .head, #tree .section.open .head { fill: var(--paper); stroke: none; }
+#tree .main:hover .t-title { fill: var(--accent); }
+#tree .t-cat { display: none; }
+#tree .thumb-bg { stroke: var(--rule); }
+.dossier-list .card { border: 0; background: none; gap: 1rem; }
+.dossier-list .card .ph, .dossier-list .card .photo { border: 0; }
+.dossier-list .tag { margin-right: .8rem; }
+#tree .t-title { font-size: 34px; }
+#tree .t-desc, #tree .family-label, #tree .root-label { font-size: 16px; }

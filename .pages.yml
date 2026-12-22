@@ -97,6 +97,11 @@ content:
           - { name: title, type: string }
           - { name: image, type: image }
           - { name: caption, type: text }
+          - { name: tags, label: Tags, type: string, list: true }
+          - { name: remote_image, label: Tumblr picture address, type: string }
+          - { name: link, label: Tumblr post, type: string }
+          - { name: credit, label: Credit, type: string }
+          - { name: credit_link, label: Credit link, type: string }
       - name: threads
         label: Threads ("reminds me of")
         type: object

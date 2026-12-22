@@ -63,20 +63,20 @@ export async function mountPatterns(host) {
   // ---- nodes ----
   const nodeEls = new Map();
   items.forEach((it, i) => {
-    const g = el("g", { class: "pnode", tabindex: 0, role: "button", "aria-label": it.title }, gN);
+    const g = el("g", { class: "pnode", tabindex: 0, role: "button", "aria-label": it.title || "picture" }, gN);
     const tilt = (rng(i + 3)() - 0.5) * 6;
     const inner = el("g", { transform: `rotate(${tilt})` }, g);
     el("rect", { class: "frame", x: -W / 2 - 6, y: -H / 2 - 6, width: W + 12, height: H + 30 }, inner);
-    if (it.image) el("image", { href: src(it.image), x: -W / 2, y: -H / 2, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }, inner);
+    const pic = it.image || it.remote_image;
+    if (pic) el("image", { href: src(pic), x: -W / 2, y: -H / 2, width: W, height: H, preserveAspectRatio: "xMidYMid slice" }, inner);
     else {
       el("rect", { class: "ph-fill", x: -W / 2, y: -H / 2, width: W, height: H }, inner);
       const t = el("text", { x: 0, y: 4, "text-anchor": "middle", fill: "var(--ink-soft)" }, inner); t.textContent = "image pending";
     }
     const label = el("text", { x: -W / 2, y: H / 2 + 16 }, inner);
-    label.textContent = it.title.length > 24 ? it.title.slice(0, 23) + "…" : it.title;
+    label.textContent = (it.title || "").length > 24 ? it.title.slice(0, 23) + "…" : it.title || "";
     nodeEls.set(it.id, g);
-    g.addEventListener("focus", () => show(it));
-    g.addEventListener("pointerenter", () => show(it));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter") open(it); });
   });
 
   // ---- threads (each drawn twice, slightly off, for a pencil feel) ----
@@ -110,13 +110,44 @@ export async function mountPatterns(host) {
   }
   redraw();
 
+  // Click a picture: its threads and neighbours fade in.
+  function open(it) {
+    current = it.id;
+    const near = [it.id], idx = [];
+    threads.forEach((t, i) => {
+      if (t.from !== it.id && t.to !== it.id) return;
+      idx.push(i); near.push(t.from === it.id ? t.to : t.from);
+    });
+    light(near, idx);
+    show(it);
+  }
+
   function show(it) {
-    cap.innerHTML = `<span class="label">${esc(it.id)}</span><b>${esc(it.title)}</b>${it.caption ? `<br>${esc(it.caption)}` : ""}`;
+    const link = (url, text) => /^https?:/.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>` : "";
+    // Credit is always in view; caption and tags wait under "+ Read more".
+    const more = [
+      it.caption ? `<p style="white-space:pre-line">${esc(it.caption)}</p>` : "",
+      it.tags?.length ? `<p class="muted">${it.tags.map((t) => "#" + esc(t)).join(" ")}</p>` : "",
+      link(it.link, "see on Tumblr"),
+    ].join("");
+    cap.innerHTML = `<b>${esc(it.title || "")}</b>` +
+      (it.credit ? `<br><small>${esc(it.credit)}</small>` : "") +
+      (it.credit_link ? `<br><small>${link(it.credit_link, "original source")}</small>` : "") +
+      (more ? `<details style="max-height:40vh;overflow:auto"><summary>+ Read more</summary>${more}</details>` : "");
+    // "More like this" lights up pictures sharing a tag.
+    const mine = new Set(it.tags || []);
+    const alike = items.filter((o) => o.id !== it.id && (o.tags || []).some((t) => mine.has(t)));
+    if (alike.length) {
+      const more = document.createElement("button");
+      more.textContent = "More like this";
+      more.onclick = () => { stopWander(); light([it.id, ...alike.map((o) => o.id)]); };
+      cap.append(document.createElement("br"), more);
+    }
     cap.classList.add("show");
   }
   function light(ids = [], threadIdx = []) {
     for (const [id, g] of nodeEls) g.classList.toggle("lit", ids.includes(id));
-    threadEls.forEach((te, i) => { te.a.classList.toggle("lit", threadIdx.includes(i)); });
+    threadEls.forEach((te, i) => { const on = threadIdx.includes(i); te.a.classList.toggle("lit", on); for (const n of [te.a, te.b, te.hit, te.note]) n?.classList.toggle("shown", on); });
   }
 
   // ---- view: pan / zoom ----
@@ -156,7 +187,7 @@ export async function mountPatterns(host) {
   svg.addEventListener("pointerdown", (e) => {
     const node = e.target.closest(".pnode");
     const id = node ? [...nodeEls].find(([, g]) => g === node)[0] : null;
-    drag = { id, x: e.clientX, y: e.clientY };
+    drag = { id, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
     svg.setPointerCapture(e.pointerId);
     stopWander();
   });
@@ -167,7 +198,12 @@ export async function mountPatterns(host) {
     if (drag.id) { const p = pos.get(drag.id); p.x += dx / view.k; p.y += dy / view.k; redraw(); }
     else { view.x += dx; view.y += dy; applyView(); }
   });
-  const end = () => {
+  const end = (e) => {
+    // a press that barely moved is a click, not a drag
+    if (drag && e.type === "pointerup" && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) {
+      if (drag.id) open(byId.get(drag.id));
+      else { light(); cap.classList.remove("show"); }
+    }
     if (drag?.id) { const out = {}; for (const [id, p] of pos) out[id] = { x: Math.round(p.x), y: Math.round(p.y) }; localStorage.setItem(STORE, JSON.stringify(out)); }
     drag = null;
   };
@@ -205,6 +241,6 @@ export async function mountPatterns(host) {
 
   // patterns.html#lichen focuses that picture (used by the homepage tree)
   const target = decodeURIComponent(location.hash.slice(1));
-  if (byId.has(target)) { current = target; light([target]); show(byId.get(target)); centerOn(target, 10); }
+  if (byId.has(target)) { open(byId.get(target)); centerOn(target, 10); }
   window.addEventListener("resize", fit);
 }

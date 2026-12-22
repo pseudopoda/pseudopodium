@@ -64,7 +64,7 @@ export async function chrome() {
   if (!document.body.classList.contains("home")) {
     const footer = document.createElement("footer");
     footer.className = "site-footer";
-    footer.innerHTML = `${esc(site.title)} · catalogued by ${esc(site.about?.name || "")} · <a href="admin/">edit</a>`;
+    footer.innerHTML = `${esc(site.title)}, kept by ${esc(site.about?.name || "")}. <a href="admin/">edit</a>`;
     document.body.append(footer);
   }
   document.title = document.title ? `${document.title} · ${site.title}` : site.title;
